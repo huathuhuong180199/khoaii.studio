@@ -93,6 +93,13 @@
      Raise brightness for lighter, set to `none` to turn off. */
   --photo-filter: brightness(1.1) saturate(1.03);
 
+  /* ---------- Christmas (decorative only, never text) ---------- */
+  --noel-bulb-1: var(--terracotta-500);
+  --noel-bulb-2: #d9a441; /* warm honey gold */
+  --noel-bulb-3: var(--olive-500);
+  --noel-bulb-4: var(--terracotta-400);
+  --noel-wire: var(--olive-600);
+
   /* ---------- Motion ---------- */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration: 180ms;

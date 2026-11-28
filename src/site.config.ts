@@ -29,6 +29,17 @@ export const site = {
     url: 'https://ig.me/m/khoaii.studio',
   },
 
+  /**
+   * Christmas decorations (holly on product cards).
+   * 'auto' = show only between `from` and `to` (month-day, visitor's clock),
+   * 'on' = always show, 'off' = never show.
+   */
+  noel: {
+    mode: 'auto' as 'auto' | 'on' | 'off',
+    from: '11-28',
+    to: '12-31',
+  },
+
   footer: {
     note: 'Sản phẩm thủ công · Làm tại Việt Nam',
   },

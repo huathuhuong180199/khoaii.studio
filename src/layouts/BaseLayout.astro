@@ -32,6 +32,16 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <meta name="theme-color" content="#f6efe4" />
 
+    <!-- Seasonal decorations: decided in the browser so a site built in November still turns on in December. -->
+    <script is:inline define:vars={{ noel: site.noel }}>
+      (function () {
+        var d = new Date();
+        var today = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        var on = noel.mode === 'on' || (noel.mode === 'auto' && today >= noel.from && today <= noel.to);
+        if (on) document.documentElement.setAttribute('data-noel', '');
+      })();
+    </script>
+
     <!-- Link previews (Facebook, Zalo, Messenger) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="vi_VN" />

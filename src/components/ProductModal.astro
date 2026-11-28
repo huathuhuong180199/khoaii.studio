@@ -7,6 +7,9 @@
  *       and the phone's back button closes the popup.
  */
 import { site } from '@/site.config';
+
+/** Christmas fairy lights along the top of the popup (shown only when <html data-noel>). */
+const BULBS = 12;
 ---
 
 <dialog class="modal pm" id="product-modal" aria-labelledby="pm-title">
@@ -23,6 +26,10 @@ import { site } from '@/site.config';
         <path d="M6 6l12 12M18 6 6 18"></path>
       </svg>
     </button>
+  </div>
+
+  <div class="pm__lights" aria-hidden="true">
+    {Array.from({ length: BULBS }, () => <span class="pm__bulb"></span>)}
   </div>
 
   <div class="pm__layout">
@@ -101,7 +108,13 @@ import { site } from '@/site.config';
           <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle>
         </svg>
         {site.contact.label}
-        <span class="pm__contact-heart" aria-hidden="true">♡</span>
+        <span class="pm__contact-heart" aria-hidden="true"
+          >♡<svg class="pm__santa-hat" viewBox="0 0 20 16" focusable="false">
+            <path class="pm__santa-hat-body" d="M3 12Q5 3 13 2Q18 2.5 17.5 8L15.5 6.5Q11.5 6 11 12Z"></path>
+            <rect class="pm__santa-hat-trim" x="1.5" y="10.5" width="13" height="4.5" rx="2.25"></rect>
+            <circle class="pm__santa-hat-trim" cx="17.5" cy="9" r="2.3"></circle>
+          </svg></span
+        >
       </a>
     </div>
   </div>
@@ -324,6 +337,89 @@ import { site } from '@/site.config';
     display: grid;
   }
 
+  /* ---------- Christmas fairy lights ---------- */
+  .pm__lights {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2; /* above the photo, below the close button */
+    /* stop before the ✕ button so no bulb hides behind it */
+    padding-inline: var(--space-4) calc(44px + var(--space-4));
+    pointer-events: none;
+  }
+  :global(:root[data-noel]) .pm__lights {
+    display: flex;
+  }
+  /* each bulb = one drooping piece of wire with a bulb hanging from its lowest point */
+  .pm__bulb {
+    --bulb: var(--noel-bulb-1);
+    position: relative;
+    flex: 1;
+    height: 36px;
+  }
+  .pm__bulb::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 14px;
+    border-bottom: 2px solid var(--noel-wire);
+    border-radius: 0 0 50% 50%;
+  }
+  .pm__bulb::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 13px;
+    width: 12px;
+    height: 17px;
+    border-top: 4px solid var(--noel-wire); /* socket */
+    border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%;
+    background: var(--bulb);
+    box-shadow: 0 0 6px 1px var(--bulb);
+    transform: translateX(-50%);
+    animation: pm-twinkle 2.4s ease-in-out infinite;
+  }
+  .pm__bulb:nth-child(4n + 2) {
+    --bulb: var(--noel-bulb-2);
+  }
+  .pm__bulb:nth-child(4n + 3) {
+    --bulb: var(--noel-bulb-3);
+  }
+  .pm__bulb:nth-child(4n + 4) {
+    --bulb: var(--noel-bulb-4);
+  }
+  /* stagger so they twinkle one after another, not all at once */
+  .pm__bulb:nth-child(3n + 2)::after {
+    animation-delay: -0.8s;
+  }
+  .pm__bulb:nth-child(3n + 3)::after {
+    animation-delay: -1.6s;
+  }
+  .pm__bulb:nth-child(odd)::after {
+    rotate: 6deg;
+  }
+  .pm__bulb:nth-child(even)::after {
+    rotate: -6deg;
+  }
+  @keyframes pm-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+      box-shadow: 0 0 12px 3px var(--bulb);
+    }
+    50% {
+      opacity: 0.55;
+      box-shadow: 0 0 2px 0 var(--bulb);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pm__bulb::after {
+      animation: none;
+    }
+  }
+
   /* ---------- gallery ---------- */
   .pm__gallery {
     min-width: 0;
@@ -479,7 +575,31 @@ import { site } from '@/site.config';
     margin-top: var(--space-2);
     box-shadow: var(--shadow);
   }
+  /* Christmas: tiny Santa hat on the heart (only when <html data-noel>) */
+  .pm__santa-hat {
+    display: none;
+    position: absolute;
+    top: -6px;
+    left: -4px;
+    width: 15px;
+    height: 12px;
+    rotate: -18deg;
+    pointer-events: none;
+  }
+  :global(:root[data-noel]) .pm__santa-hat {
+    display: block;
+  }
+  .pm__santa-hat-body {
+    fill: var(--color-accent-ink);
+    stroke: var(--color-on-accent);
+    stroke-width: 0.8;
+    stroke-linejoin: round;
+  }
+  .pm__santa-hat-trim {
+    fill: var(--color-surface);
+  }
   .pm__contact-heart {
+    position: relative;
     display: inline-block;
     font-size: var(--text-base);
     transition: transform var(--duration) var(--ease);
