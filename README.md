@@ -121,6 +121,25 @@ with an object holding its own `price` and, optionally, a `label`:
 > The 14 products currently in the repo have **draft names, descriptions and prices**
 > (all 120.000 ₫, bộ đôi 220.000 ₫) written from the photos. Check every `product.json` before launch.
 
+## Publishing (GitHub Pages)
+
+Live site: **https://huathuhuong180199.github.io/khoaii.studio/**
+
+Every push to `main` rebuilds and republishes the site automatically
+(`.github/workflows/deploy.yml`: install → tests → build → deploy, about 2 minutes).
+Follow progress in the repo's **Actions** tab; if a run fails the live site stays on the previous
+version. To redeploy without changes: Actions → "Deploy to GitHub Pages" → **Run workflow**.
+
+- The site lives under `/khoaii.studio/`: link to files with `withBase('/file.png')` from
+  `src/lib/url.ts`, never a bare `/file.png`. Local dev still runs at `http://localhost:4321/`.
+- To test a production build exactly like GitHub does:
+  `$env:BASE_PATH='/khoaii.studio'; npm run build; npx astro preview` →
+  http://localhost:4321/khoaii.studio/
+- Custom domain later (e.g. `khoaii.studio`): change `SITE_URL` / `BASE_PATH=/` in the workflow and
+  add the domain under Settings → Pages.
+- Only the owner can push (no collaborators). `main` is protected by the `protect-main` ruleset:
+  it can't be deleted or force-pushed.
+
 ## UI feedback tool (local only)
 
 Point at anything on the page, write what should change, and hand the list to an AI assistant.

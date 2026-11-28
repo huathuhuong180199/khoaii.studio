@@ -179,10 +179,19 @@ See full spec in [03-dev-feedback-tool.md](03-dev-feedback-tool.md).
 
 ## Epic 8 – Deployment (0.5 d)
 
-- [ ] **T8.1 Push repo** to GitHub (private OK).
-- [ ] **T8.2 Connect static host** (Netlify or Cloudflare Pages), build `npm run build`, publish `dist/`.
-- [ ] **T8.3 Custom domain + HTTPS** _(if owner has a domain)_.
-- [ ] **T8.4 Handover doc**: how to add/edit/remove a product, how to redeploy.
+> Status 2026-11-28: **live at https://huathuhuong180199.github.io/khoaii.studio/** (GitHub Pages).
+> Repo `huathuhuong180199/khoaii.studio` made public (free Pages needs a public repo); 0 collaborators;
+> ruleset `protect-main` (Active, default branch: restrict deletions + block force pushes, no bypass).
+> Pages source = GitHub Actions; `.github/workflows/deploy.yml` runs `npm ci` → `npm test` →
+> `npm run build` with `SITE_URL`/`BASE_PATH=/khoaii.studio`, then deploys. First run's deploy job failed
+> only because Pages was not enabled yet; re-run succeeded. Live check: 200, all 22 linked assets and
+> gallery photos load, `#p/<slug>` deep link opens the popup.
+
+- [x] **T8.1 Push repo** to GitHub.
+- [x] **T8.2 Static host**: GitHub Pages via GitHub Actions (instead of Netlify/Cloudflare).
+- [ ] **T8.3 Custom domain + HTTPS** _(if owner has a domain, e.g. khoaii.studio)_: set `SITE_URL` and
+      `BASE_PATH=/` in the workflow, add the domain in Settings → Pages, DNS records at the registrar.
+- [x] **T8.4 Handover doc**: README covers adding/editing products and publishing.
 
 ---
 
