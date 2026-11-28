@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "preview-build",
+      "runtimeExecutable": "npx.cmd",
+      "runtimeArgs": ["astro", "preview", "--port", "4322"],
+      "port": 4322
+    },
+    {
+      "name": "dev-test",
+      "runtimeExecutable": "npx.cmd",
+      "runtimeArgs": ["astro", "dev", "--port", "4323"],
+      "port": 4323
+    }
+  ]
+}

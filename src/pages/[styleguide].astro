@@ -1,0 +1,308 @@
+---
+/*
+ * Dev-only style guide at http://localhost:4321/styleguide
+ * getStaticPaths returns nothing in production, so this page is never built/deployed.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatPrice } from '@/lib/formatPrice';
+import { getProducts } from '@/lib/products';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { styleguide: 'styleguide' } }] : [];
+}
+
+const swatches = [
+  ['--color-bg', 'Nền trang'],
+  ['--color-surface', 'Bề mặt (thẻ, modal)'],
+  ['--color-surface-sunken', 'Nền ảnh / ô nhập'],
+  ['--color-border', 'Viền'],
+  ['--color-text', 'Chữ chính'],
+  ['--color-muted', 'Chữ phụ'],
+  ['--color-accent', 'Nhấn (nút)'],
+  ['--color-accent-ink', 'Chữ nhấn / giá'],
+  ['--color-secondary', 'Ô liu (trang trí)'],
+  ['--color-secondary-ink', 'Chữ ô liu'],
+];
+
+const products = await getProducts();
+---
+
+<BaseLayout title="Style guide (dev)">
+  <main class="container sg">
+    <header class="sg__section">
+      <p class="eyebrow">Dev only · Epic 1</p>
+      <h1>Style guide</h1>
+      <p class="text-muted">
+        Tokens: <code>src/styles/tokens.css</code> · Components:{' '}
+        <code>src/styles/components.css</code>
+      </p>
+    </header>
+
+    <section class="sg__section">
+      <h2>Màu sắc</h2>
+      <div class="sg__swatches">
+        {swatches.map(([token, label]) => (
+          <div class="sg__swatch">
+            <span style={`background: var(${token})`} />
+            <strong>{label}</strong>
+            <code>{token}</code>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sg__section">
+      <h2>Chữ</h2>
+      <h1>Tiêu đề H1 – Đồ thủ công làm bằng cả trái tim</h1>
+      <h2>Tiêu đề H2 – Sản phẩm mới</h2>
+      <h3>Tiêu đề H3 – Túi cói đan tay</h3>
+      <p>
+        Đoạn văn: Mỗi sản phẩm được làm thủ công tỉ mỉ từ chất liệu tự nhiên như cói, mây, tre và
+        gỗ. Kiểm tra dấu: ắ ằ ẳ ẵ ặ ấ ầ ẩ ẫ ậ ế ề ể ễ ệ ố ồ ổ ỗ ộ ớ ờ ở ỡ ợ ứ ừ ử ữ ự đ Đ.
+      </p>
+      <p class="text-muted">Chữ phụ: Kích thước 30 × 20 cm · Chất liệu cói tự nhiên</p>
+      <p>
+        <span class="price">450.000 ₫</span> · <a href="#">Liên kết mẫu</a> ·{' '}
+        <span class="badge">Túi</span>
+      </p>
+      <p class="eyebrow">Nhãn nhỏ / eyebrow</p>
+    </section>
+
+    <section class="sg__section">
+      <h2>Nút</h2>
+      <div class="sg__row">
+        <button class="btn btn--primary">Xem chi tiết</button>
+        <button class="btn btn--ghost">Đóng</button>
+        <button class="icon-btn" aria-label="Đóng">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" aria-label="Ảnh trước">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="sg__section">
+      <h2>Bộ lọc</h2>
+      <div class="sg__row" id="sg-chips">
+        <button class="chip" aria-pressed="true">
+          Tất cả
+        </button>
+        <button class="chip" aria-pressed="false">
+          Túi
+        </button>
+        <button class="chip" aria-pressed="false">
+          Trang sức
+        </button>
+        <button class="chip" aria-pressed="false">
+          Trang trí
+        </button>
+      </div>
+      <div class="sg__controls">
+        <label class="input-icon">
+          <span class="visually-hidden">Tìm sản phẩm</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input class="input" type="search" placeholder="Tìm sản phẩm…" />
+        </label>
+        <label>
+          <span class="visually-hidden">Sắp xếp</span>
+          <select class="select">
+            <option>Mặc định</option>
+            <option>Giá thấp → cao</option>
+            <option>Giá cao → thấp</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="sg__section">
+      <h2>Thẻ sản phẩm</h2>
+      <div class="sg__grid">
+        {products.map((p) => (
+          <button class="card" type="button" data-open-modal>
+            <div class="card__media">
+              <Image
+                src={p.images[0]!}
+                alt={p.name}
+                widths={[300, 600]}
+                sizes="(min-width: 1024px) 25vw, 50vw"
+              />
+            </div>
+            <div class="card__body">
+              <span class="text-muted" style="font-size: var(--text-xs)">
+                {p.category}
+              </span>
+              <span class="card__title">{p.name}</span>
+              <span class="price">{formatPrice(p.price)}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+      <p class="text-muted">
+        Dữ liệu thật từ <code>src/content/products/</code> ({products.length} sản phẩm). Bấm vào thẻ
+        để xem modal.
+      </p>
+    </section>
+
+    <dialog class="modal" id="sg-modal" aria-labelledby="sg-modal-title">
+      <button class="icon-btn modal__close" aria-label="Đóng" data-close>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+      <div class="sg__modal-body">
+        <div class="sg__img sg__modal-img" style="--h: 28"></div>
+        <div class="sg__modal-info">
+          <span class="badge">Túi</span>
+          <h2 id="sg-modal-title">Túi cói đan tay</h2>
+          <p class="price" style="font-size: var(--text-xl)">
+            450.000 ₫
+          </p>
+          <p>
+            Túi cói được đan thủ công bởi nghệ nhân, phù hợp đi biển, dạo phố. Mỗi chiếc túi có nét
+            riêng, không chiếc nào giống hệt chiếc nào.
+          </p>
+          <p class="text-muted">Kích thước 30 × 20 cm · Cói tự nhiên</p>
+        </div>
+      </div>
+    </dialog>
+  </main>
+</BaseLayout>
+
+<script>
+  const modal = document.getElementById('sg-modal') as HTMLDialogElement;
+  document
+    .querySelectorAll('[data-open-modal]')
+    .forEach((el) => el.addEventListener('click', () => modal.showModal()));
+  modal.querySelector('[data-close]')?.addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.close(); // backdrop click
+  });
+
+  const chips = document.querySelectorAll<HTMLButtonElement>('#sg-chips .chip');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () =>
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip))),
+    ),
+  );
+</script>
+
+<style>
+  .sg {
+    padding-block: var(--space-7);
+  }
+  .sg__section {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-bottom: 1px dashed var(--color-border-strong);
+  }
+  .sg__swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-4);
+  }
+  .sg__swatch {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .sg__swatch span {
+    height: 64px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .sg__swatch code {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .sg__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .sg__controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3);
+    max-width: 600px;
+  }
+  .sg__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+  @media (min-width: 768px) {
+    .sg__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .sg__grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-5);
+    }
+  }
+  .sg__img {
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(circle at 30% 30%, hsl(calc(var(--h) * 1deg) 45% 75%), transparent 60%),
+      linear-gradient(
+        135deg,
+        hsl(calc(var(--h) * 1deg) 35% 62%),
+        hsl(calc(var(--h) * 1deg + 20deg) 30% 45%)
+      );
+  }
+  .sg__modal-body {
+    display: grid;
+  }
+  .sg__modal-img {
+    aspect-ratio: 1;
+  }
+  .sg__modal-info {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding: var(--space-6);
+  }
+  @media (min-width: 768px) {
+    .sg__modal-body {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+</style>

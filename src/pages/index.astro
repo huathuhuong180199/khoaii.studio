@@ -1,0 +1,46 @@
+---
+import { getImage } from 'astro:assets';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import Hero from '@/components/Hero.astro';
+import ProductGrid from '@/components/ProductGrid.astro';
+import ProductModal from '@/components/ProductModal.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { toClientProducts } from '@/lib/gallery';
+import { getProducts } from '@/lib/products';
+
+const products = await getProducts();
+
+// Hero photos: featured products first, then the rest (until a dedicated hero photo exists).
+const heroPicks = [...products.filter((p) => p.featured), ...products.filter((p) => !p.featured)];
+const heroMain = heroPicks[0];
+const heroAccent = heroPicks[1];
+
+// Link-preview image for Zalo / Facebook (1200 px wide JPEG is the safest format).
+const ogImage = heroMain
+  ? (await getImage({ src: heroMain.images[0]!, width: 1200, format: 'jpg' })).src
+  : undefined;
+
+// Gallery data for the product modal (Epic 5) — also validates every photo at build time.
+// `<` is escaped so text like "</script>" in a description can't break out of the JSON tag.
+const productJson = JSON.stringify(await toClientProducts(products)).replace(/</g, '\\u003c');
+---
+
+<BaseLayout ogImage={ogImage}>
+  <Header />
+  <main id="main">
+    {heroMain && (
+      <Hero
+        image={heroMain.images[0]!}
+        imageAlt={heroMain.name}
+        accentImage={heroAccent?.images[0]}
+        accentAlt={heroAccent?.name}
+      />
+    )}
+    <ProductGrid products={products} />
+  </main>
+  <Footer />
+
+  <script type="application/json" id="product-data" set:html={productJson} />
+  <ProductModal />
+</BaseLayout>

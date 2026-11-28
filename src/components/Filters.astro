@@ -1,0 +1,246 @@
+---
+/**
+ * Category chips + search + sort (Epic 4). Filtering happens in the browser by reordering /
+ * hiding the existing cards, using the same tested logic as the build (src/lib/catalog.ts).
+ * State is kept in the URL (?danh-muc=Mèo&q=cam&sap-xep=gia-tang) so it survives refresh and
+ * can be shared. Hidden until JavaScript runs (without JS all products are simply shown).
+ */
+import { ALL_CATEGORIES, getCategories } from '@/lib/catalog';
+import type { Product } from '@/lib/products';
+
+interface Props {
+  products: Product[];
+}
+
+const { products } = Astro.props;
+// biggest categories first (e.g. Mèo 9), ties alphabetical
+const categories = getCategories(products).sort((a, b) => b.count - a.count);
+---
+
+<div class="filters" data-filters hidden>
+  {categories.length > 1 && (
+    <div class="filters__chips" role="group" aria-label="Lọc theo danh mục">
+      <button class="chip" type="button" data-category={ALL_CATEGORIES} aria-pressed="true">
+        Tất cả <span class="filters__n">{products.length}</span>
+      </button>
+      {categories.map((c) => (
+        <button class="chip" type="button" data-category={c.name} aria-pressed="false">
+          {c.name} <span class="filters__n">{c.count}</span>
+        </button>
+      ))}
+    </div>
+  )}
+
+  <div class="filters__row">
+    <label class="input-icon filters__search">
+      <span class="visually-hidden">Tìm sản phẩm</span>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        class="input"
+        type="search"
+        placeholder="Tìm kiếm…"
+        autocomplete="off"
+        enterkeyhint="search"
+        data-search
+      />
+    </label>
+    <label class="filters__sort">
+      <span class="visually-hidden">Sắp xếp</span>
+      <select class="select" data-sort>
+        <option value="default">Nổi bật</option>
+        <option value="price-asc">Giá thấp → cao</option>
+        <option value="price-desc">Giá cao → thấp</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<script>
+  import { ALL_CATEGORIES, queryCatalog, type CatalogItem, type SortMode } from '@/lib/catalog';
+
+  const root = document.querySelector<HTMLElement>('[data-filters]');
+  const grid = document.querySelector<HTMLUListElement>('[data-product-grid]');
+
+  if (root && grid) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-category]')];
+    const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+    const sort = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const countEl = document.querySelector<HTMLElement>('[data-result-count]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-empty-state]');
+
+    // descriptions live in the popup data; used so search matches them too
+    const descriptions = new Map<string, string>();
+    try {
+      const data = JSON.parse(document.getElementById('product-data')?.textContent || '[]');
+      for (const p of data) descriptions.set(p.slug, p.description);
+    } catch {
+      /* search falls back to names only */
+    }
+
+    type Item = CatalogItem & { li: HTMLLIElement };
+    const items: Item[] = [...grid.children].map((li, i) => {
+      const card = li.querySelector<HTMLElement>('[data-product-card]')!;
+      const d = card.dataset;
+      return {
+        li: li as HTMLLIElement,
+        name: d.name ?? '',
+        category: d.category ?? '',
+        price: Number(d.price), // lowest price (incl. per-photo prices)
+        description: descriptions.get(d.slug ?? '') ?? '',
+        order: i, // build order = curated default order
+      };
+    });
+
+    const SORTS: SortMode[] = ['default', 'price-asc', 'price-desc'];
+    // Vietnamese-friendly URL values
+    const SORT_PARAM: Record<SortMode, string> = {
+      default: '',
+      'price-asc': 'gia-tang',
+      'price-desc': 'gia-giam',
+    };
+    const validCategories = new Set(chips.map((c) => c.dataset.category));
+
+    let category = ALL_CATEGORIES;
+
+    function apply(updateUrl: boolean) {
+      const query = search.value;
+      const mode = (SORTS.includes(sort.value as SortMode) ? sort.value : 'default') as SortMode;
+      const result = queryCatalog(items, { category, query, sort: mode });
+
+      // show matches in order (append moves existing nodes), hide the rest
+      const visible = new Set(result);
+      for (const item of result) {
+        item.li.hidden = false;
+        grid!.append(item.li);
+      }
+      for (const item of items) if (!visible.has(item)) item.li.hidden = true;
+
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.category === category)));
+      const filtered = result.length !== items.length;
+      if (countEl) {
+        countEl.textContent = filtered
+          ? `${result.length} / ${items.length} sản phẩm`
+          : `${items.length} sản phẩm`;
+      }
+      grid!.hidden = result.length === 0;
+      if (emptyEl) emptyEl.hidden = result.length !== 0;
+
+      if (updateUrl) {
+        const params = new URLSearchParams(location.search);
+        const set = (k: string, v: string) => (v ? params.set(k, v) : params.delete(k));
+        set('danh-muc', category === ALL_CATEGORIES ? '' : category);
+        set('q', query.trim());
+        set('sap-xep', SORT_PARAM[mode]);
+        const qs = params.toString();
+        history.replaceState(
+          history.state,
+          '',
+          `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`,
+        );
+      }
+    }
+
+    function reset() {
+      category = ALL_CATEGORIES;
+      search.value = '';
+      sort.value = 'default';
+      apply(true);
+    }
+
+    // restore state from URL
+    const params = new URLSearchParams(location.search);
+    const cat = params.get('danh-muc');
+    if (cat && validCategories.has(cat)) category = cat;
+    search.value = params.get('q') ?? '';
+    const sortParam = params.get('sap-xep');
+    sort.value =
+      (Object.keys(SORT_PARAM) as SortMode[]).find(
+        (k) => sortParam && SORT_PARAM[k] === sortParam,
+      ) ?? 'default';
+
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        category = chip.dataset.category ?? ALL_CATEGORIES;
+        apply(true);
+      }),
+    );
+    let timer = 0;
+    search.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => apply(true), 150);
+    });
+    search.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') search.blur(); // closes the phone keyboard
+    });
+    sort.addEventListener('change', () => apply(true));
+    document.querySelector('[data-reset-filters]')?.addEventListener('click', reset);
+
+    root.hidden = false;
+    apply(false);
+  }
+</script>
+
+<style>
+  .filters {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+  .filters[hidden] {
+    display: none;
+  }
+
+  .filters__chips {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* bleed to the screen edge on phones so chips can scroll fully */
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 2px var(--gutter) 4px;
+  }
+  .filters__chips::-webkit-scrollbar {
+    display: none;
+  }
+  .filters__n {
+    margin-left: 4px;
+    font-size: var(--text-xs);
+    opacity: 0.7;
+  }
+
+  .filters__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+  .filters__sort .select {
+    width: auto;
+  }
+
+  @media (min-width: 768px) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .filters__chips {
+      margin-inline: 0;
+      padding-inline: 0;
+      flex-wrap: wrap;
+    }
+    .filters__row {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+</style>

@@ -1,0 +1,467 @@
+---
+/**
+ * Product popup with photo gallery (Epic 5).
+ *
+ * Data: reads <script id="product-data"> (built by src/lib/gallery.ts).
+ * URL:  opens for "#p/<slug>" — product cards link there, so links are shareable
+ *       and the phone's back button closes the popup.
+ */
+---
+
+<dialog class="modal pm" id="product-modal" aria-labelledby="pm-title">
+  <div class="modal__bar">
+    <button class="icon-btn modal__close" type="button" aria-label="Đóng" data-pm-close autofocus>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="pm__layout">
+    <section class="pm__gallery" aria-roledescription="carousel" aria-label="Ảnh sản phẩm">
+      <div class="pm__stage">
+        <div class="pm__track" data-pm-track tabindex="-1"></div>
+        <button
+          class="icon-btn pm__nav pm__nav--prev"
+          type="button"
+          aria-label="Ảnh trước"
+          data-pm-prev
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <button
+          class="icon-btn pm__nav pm__nav--next"
+          type="button"
+          aria-label="Ảnh sau"
+          data-pm-next
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+        <span class="pm__counter" data-pm-counter aria-live="polite"></span>
+      </div>
+      <div class="pm__thumbs" data-pm-thumbs role="group" aria-label="Chọn ảnh"></div>
+    </section>
+
+    <div class="pm__info">
+      <span class="badge" data-pm-category></span>
+      <h2 id="pm-title" data-pm-name></h2>
+      <div class="pm__pricebox">
+        <p class="price pm__price" data-pm-price aria-live="polite" aria-atomic="true"></p>
+        <p class="pm__variant" data-pm-variant hidden></p>
+      </div>
+      <p class="pm__desc" data-pm-desc></p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  interface GalleryImage {
+    src: string;
+    srcset: string;
+    width: number;
+    height: number;
+    alt: string;
+    priceText: string;
+    label?: string;
+  }
+  interface ClientProduct {
+    slug: string;
+    name: string;
+    priceText: string;
+    category: string;
+    description: string;
+    images: GalleryImage[];
+    thumbs: string[];
+  }
+
+  const HASH_PREFIX = '#p/';
+  const dataEl = document.getElementById('product-data');
+  const dialog = document.getElementById('product-modal') as HTMLDialogElement | null;
+
+  if (dataEl && dialog) {
+    const products = new Map<string, ClientProduct>(
+      (JSON.parse(dataEl.textContent || '[]') as ClientProduct[]).map((p) => [p.slug, p]),
+    );
+    const $ = <T extends HTMLElement>(sel: string) => dialog.querySelector(sel) as T;
+    const track = $<HTMLDivElement>('[data-pm-track]');
+    const thumbs = $<HTMLDivElement>('[data-pm-thumbs]');
+    const counter = $<HTMLSpanElement>('[data-pm-counter]');
+    const prevBtn = $<HTMLButtonElement>('[data-pm-prev]');
+    const nextBtn = $<HTMLButtonElement>('[data-pm-next]');
+    const priceEl = $<HTMLParagraphElement>('[data-pm-price]');
+    const variantEl = $<HTMLParagraphElement>('[data-pm-variant]');
+
+    let current: ClientProduct | null = null;
+    let index = 0;
+    /** true when the popup was opened by an in-page click (a history entry exists to go back to). */
+    let openedByNav = false;
+
+    const slugFromHash = () =>
+      location.hash.startsWith(HASH_PREFIX)
+        ? decodeURIComponent(location.hash.slice(HASH_PREFIX.length))
+        : null;
+
+    // ---------- rendering (DOM APIs + textContent only: product text is never parsed as HTML) ----------
+    function render(p: ClientProduct) {
+      $('[data-pm-category]').textContent = p.category;
+      $('[data-pm-name]').textContent = p.name;
+      priceEl.textContent = p.images[0]?.priceText ?? p.priceText; // then follows the photo in setIndex()
+      priceEl.classList.remove('pm__price--changed');
+      $('[data-pm-desc]').textContent = p.description;
+
+      track.replaceChildren(
+        ...p.images.map((img, i) => {
+          const slide = document.createElement('div');
+          slide.className = 'pm__slide';
+          slide.setAttribute('role', 'group');
+          slide.setAttribute('aria-roledescription', 'slide');
+          slide.setAttribute('aria-label', `${i + 1} / ${p.images.length}`);
+          const el = document.createElement('img');
+          el.src = img.src;
+          el.srcset = img.srcset;
+          el.sizes = '(min-width: 900px) 540px, 100vw';
+          el.width = img.width;
+          el.height = img.height;
+          el.alt = img.alt;
+          el.decoding = 'async';
+          el.loading = i < 2 ? 'eager' : 'lazy';
+          el.draggable = false;
+          slide.append(el);
+          return slide;
+        }),
+      );
+
+      thumbs.replaceChildren(
+        ...p.thumbs.map((src, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pm__thumb';
+          b.setAttribute('aria-label', `Xem ảnh ${i + 1}`);
+          b.addEventListener('click', () => goTo(i));
+          const t = document.createElement('img');
+          t.src = src;
+          t.alt = '';
+          t.loading = 'lazy';
+          t.width = 64;
+          t.height = 80;
+          b.append(t);
+          return b;
+        }),
+      );
+
+      const multiple = p.images.length > 1;
+      dialog!.classList.toggle('pm--single', !multiple);
+      track.scrollLeft = 0;
+      setIndex(0);
+    }
+
+    // ---------- gallery ----------
+    function setIndex(i: number) {
+      if (!current) return;
+      index = i;
+      const total = current.images.length;
+      counter.textContent = `${i + 1} / ${total}`;
+
+      // price (and optional variant label) follow the active photo
+      const photo = current.images[i]!;
+      if (priceEl.textContent !== photo.priceText) {
+        priceEl.textContent = photo.priceText;
+        priceEl.classList.remove('pm__price--changed');
+        void priceEl.offsetWidth; // restart the highlight animation
+        priceEl.classList.add('pm__price--changed');
+      }
+      variantEl.textContent = photo.label ?? '';
+      variantEl.hidden = !photo.label;
+
+      prevBtn.disabled = i === 0;
+      nextBtn.disabled = i === total - 1;
+      thumbs.querySelectorAll('.pm__thumb').forEach((t, ti) => {
+        if (ti === i) {
+          t.setAttribute('aria-current', 'true');
+          t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        } else t.removeAttribute('aria-current');
+      });
+    }
+
+    function goTo(i: number) {
+      if (!current) return;
+      const clamped = Math.max(0, Math.min(i, current.images.length - 1));
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({ left: clamped * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      setIndex(clamped);
+    }
+
+    // swipe / trackpad scroll → keep counter & thumbs in sync
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        if (i !== index) setIndex(i);
+      });
+    });
+
+    prevBtn.addEventListener('click', () => goTo(index - 1));
+    nextBtn.addEventListener('click', () => goTo(index + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goTo(index - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goTo(index + 1);
+      }
+    });
+
+    // ---------- open / close ----------
+    function open(slug: string, byNav: boolean) {
+      const p = products.get(slug);
+      if (!p) return false;
+      current = p;
+      openedByNav = byNav;
+      render(p);
+      if (!dialog!.open) dialog!.showModal();
+      return true;
+    }
+
+    // ✕ button and backdrop click
+    $('[data-pm-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    // Fires for ✕, backdrop, Esc and hashchange-close: keep the URL in sync.
+    dialog.addEventListener('close', () => {
+      current = null;
+      if (slugFromHash()) {
+        if (openedByNav) history.back();
+        else history.replaceState(null, '', location.pathname + location.search);
+      }
+      openedByNav = false;
+    });
+
+    // Card clicks change the hash; back/forward too.
+    window.addEventListener('hashchange', () => {
+      const slug = slugFromHash();
+      if (slug) open(slug, true);
+      else if (dialog.open) {
+        openedByNav = false; // URL already changed; don't navigate again
+        dialog.close();
+      }
+    });
+
+    // Shared link: open directly on load.
+    const initial = slugFromHash();
+    if (initial && !open(initial, false)) {
+      history.replaceState(null, '', location.pathname + location.search); // unknown product
+    }
+  }
+</script>
+
+<style>
+  .pm {
+    width: min(1040px, calc(100% - 2 * var(--space-5)));
+  }
+  @media (max-width: 640px) {
+    .pm {
+      width: 100%; /* full-width bottom sheet (see .modal in components.css) */
+    }
+  }
+  .pm__layout {
+    display: grid;
+  }
+
+  /* ---------- gallery ---------- */
+  .pm__gallery {
+    min-width: 0;
+    background: var(--color-surface-sunken);
+  }
+  .pm__stage {
+    position: relative;
+    container-type: inline-size;
+  }
+  .pm__track {
+    display: flex;
+    width: 100%;
+    /* 4:5 portrait of the full column width, capped so the info stays reachable */
+    height: min(125cqi, 62dvh);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    outline: none;
+  }
+  .pm__track::-webkit-scrollbar {
+    display: none;
+  }
+  .pm__track :global(.pm__slide) {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    position: relative;
+  }
+  .pm__track :global(.pm__slide img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* never crop the product */
+    user-select: none;
+  }
+
+  .pm__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .pm__nav--prev {
+    left: var(--space-3);
+  }
+  .pm__nav--next {
+    right: var(--space-3);
+  }
+  .pm__nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pm__counter {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-text) 70%, transparent);
+    color: var(--color-surface);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pm__thumbs {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding: var(--space-3);
+    scrollbar-width: thin;
+  }
+  .pm__thumbs :global(.pm__thumb) {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    background: none;
+    cursor: pointer;
+    opacity: 0.65;
+    transition:
+      opacity var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+  .pm__thumbs :global(.pm__thumb:hover) {
+    opacity: 1;
+  }
+  .pm__thumbs :global(.pm__thumb[aria-current='true']) {
+    border-color: var(--color-accent);
+    opacity: 1;
+  }
+  .pm__thumbs :global(.pm__thumb img) {
+    width: 52px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: calc(var(--radius-sm) - 2px);
+  }
+
+  /* one photo: no arrows, counter or thumbnails */
+  .pm--single .pm__nav,
+  .pm--single .pm__counter,
+  .pm--single .pm__thumbs {
+    display: none;
+  }
+
+  /* ---------- info ---------- */
+  .pm__info {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    justify-items: start;
+    padding: var(--space-5) var(--space-5) var(--space-6);
+  }
+  .pm__pricebox {
+    display: grid;
+    gap: 2px;
+  }
+  .pm__price {
+    font-size: var(--text-xl);
+    border-radius: var(--radius-sm);
+  }
+  /* brief highlight when swiping to a photo with a different price */
+  .pm__price--changed {
+    animation: price-flash 700ms var(--ease);
+  }
+  @keyframes price-flash {
+    from {
+      background: var(--color-secondary-soft);
+      box-shadow: 0 0 0 6px var(--color-secondary-soft);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pm__price--changed {
+      animation: none;
+    }
+  }
+  .pm__variant {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-secondary-ink);
+  }
+  .pm__desc {
+    color: var(--color-text);
+    white-space: pre-line; /* keep line breaks from product.json */
+  }
+
+  @media (min-width: 900px) {
+    .pm__layout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+    .pm__track {
+      height: min(125cqi, 72dvh);
+    }
+    .pm__info {
+      padding: var(--space-7) var(--space-6) var(--space-6);
+    }
+  }
+
+  /* phones: hide arrows (swipe instead) */
+  @media (hover: none) and (pointer: coarse) {
+    .pm__nav {
+      display: none;
+    }
+  }
+</style>

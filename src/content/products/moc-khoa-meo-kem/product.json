@@ -1,0 +1,8 @@
+{
+  "name": "Móc khóa mèo trắng kem",
+  "price": 120000,
+  "category": "Mèo",
+  "description": "Bé mèo trắng kem với nhiều mẫu trang phục: váy caro, váy hồng, đeo túi chéo. Móc khóa thú bông làm thủ công hoàn toàn bằng tay từ vải, nhỏ xinh vừa lòng bàn tay, gắn móc treo để đeo balo, túi xách hoặc chùm chìa khóa.",
+  "images": ["./01.jpg", "./02.jpg", "./03.jpg", "./04.jpg", "./05.jpg", "./06.jpg"],
+  "order": 11
+}

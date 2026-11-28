@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/brand/logo.webp';
+import { site } from '@/site.config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <Image
+      class="footer__logo logo-blend"
+      src={logo}
+      alt={`${site.name} – ${site.slogan}`}
+      width={160}
+      height={160}
+      densities={[1, 2]}
+    />
+    <p class="text-muted">{site.footer.note}</p>
+    <p class="text-muted footer__copy">
+      © {year} {site.name}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--space-8);
+    padding-block: var(--space-6) var(--space-7);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg); /* same cream as the logo's paper, so the logo blends in */
+    font-size: var(--text-sm);
+  }
+  .footer__inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    text-align: center;
+  }
+  .footer__logo {
+    width: 160px;
+    height: 160px;
+  }
+  .footer__copy {
+    font-size: var(--text-xs);
+  }
+</style>

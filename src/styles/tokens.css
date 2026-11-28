@@ -1,0 +1,104 @@
+/*
+ * Design tokens — "warm craft" theme.
+ * Components must use these variables; never hard-code colors or sizes.
+ *
+ * Contrast (WCAG 2.1, checked against --color-bg #f6efe4):
+ *   --color-text           #3a2c22  11.76:1  body text
+ *   --color-muted          #6e5e4f   5.44:1  secondary text (AA)
+ *   --color-accent-ink     #9a4524   5.66:1  accent text, links, prices (AA)
+ *   --color-secondary-ink  #5a6039   5.81:1  olive text, eyebrow, badge (AA)
+ *   white on --color-accent #b4572e  4.83:1  primary buttons (AA)
+ *   --color-secondary      #6b7246   4.46:1  decorative only — NOT for text
+ */
+:root {
+  /* ---------- Palette (raw) ---------- */
+  --linen-50: #fffbf5;
+  --linen-100: #f6efe4;
+  --linen-200: #efe5d6;
+  --linen-300: #e2d5c3;
+  --linen-400: #cdbca5;
+  --walnut-500: #6e5e4f;
+  --walnut-800: #3a2c22;
+  --terracotta-400: #c97a54;
+  --terracotta-500: #b4572e;
+  --terracotta-600: #9a4524;
+  --olive-500: #6b7246;
+  --olive-600: #5a6039;
+  --olive-100: #e7e8d6;
+
+  /* ---------- Semantic colors ---------- */
+  --color-bg: var(--linen-100);
+  --color-surface: var(--linen-50); /* cards, modal */
+  --color-surface-sunken: var(--linen-200); /* image placeholders, inputs */
+  --color-border: var(--linen-300);
+  --color-border-strong: var(--linen-400);
+  --color-text: var(--walnut-800);
+  --color-muted: var(--walnut-500);
+  --color-accent: var(--terracotta-500); /* filled buttons, active chip */
+  --color-accent-hover: var(--terracotta-600);
+  --color-accent-ink: var(--terracotta-600); /* accent-colored text */
+  --color-on-accent: #ffffff;
+  --color-secondary: var(--olive-500); /* decorative only, not for small text */
+  --color-secondary-ink: var(--olive-600); /* olive text, AA on bg */
+  --color-secondary-soft: var(--olive-100);
+  --color-focus: var(--terracotta-500);
+  --color-backdrop: rgb(58 44 34 / 0.6);
+
+  /* ---------- Typography ---------- */
+  --font-heading: 'Lora Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* fluid type scale (min @360px → max @1280px) */
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --text-3xl: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.65; /* generous: Vietnamese stacked diacritics need room */
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* ---------- Layout ---------- */
+  --container-max: 1200px;
+  --gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem);
+
+  /* ---------- Shape & depth ---------- */
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(58 44 34 / 0.06), 0 1px 1px rgb(58 44 34 / 0.04);
+  --shadow: 0 4px 14px rgb(58 44 34 / 0.08), 0 1px 3px rgb(58 44 34 / 0.06);
+  --shadow-lg: 0 20px 50px rgb(58 44 34 / 0.18);
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 180ms;
+
+  /* ---------- Texture ---------- */
+  /* subtle paper grain, tiled */
+  --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.17 0 0 0 0 0.13 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+}

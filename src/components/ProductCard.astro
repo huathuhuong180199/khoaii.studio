@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import { formatPrice } from '@/lib/formatPrice';
+import type { Product } from '@/lib/products';
+
+interface Props {
+  product: Product;
+  /** Load the image immediately (first row on screen). */
+  eager?: boolean;
+}
+
+const { product, eager = false } = Astro.props;
+const cover = product.images[0]!;
+---
+
+<!--
+  A link to #p/<slug>: works without JavaScript and becomes the shareable deep link.
+  Epic 5 intercepts it to open the product modal.
+  data-* attributes are read by the client-side filter/search/sort (Epic 4).
+-->
+<a
+  class="card"
+  href={`#p/${product.slug}`}
+  data-product-card
+  data-slug={product.slug}
+  data-name={product.name}
+  data-price={product.priceRange.min}
+  data-category={product.category}
+>
+  <div class="card__media">
+    <Image
+      src={cover}
+      alt={product.name}
+      widths={[240, 360, 480, 720]}
+      sizes="(min-width: 1200px) 270px, (min-width: 1024px) 23vw, (min-width: 768px) 31vw, 47vw"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  </div>
+  <div class="card__body">
+    <span class="card__category">{product.category}</span>
+    <h3 class="card__title">{product.name}</h3>
+    <span class="price">
+      {product.priceRange.varies && <span class="card__from">Từ </span>}
+      {formatPrice(product.priceRange.min)}
+    </span>
+  </div>
+  {product.images.length > 1 && (
+    <span class="card__count" aria-label={`${product.images.length} ảnh`}>
+      <svg
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <rect x="3" y="5" width="14" height="14" rx="2" />
+        <path d="M7 3h12a2 2 0 0 1 2 2v12" />
+      </svg>
+      {product.images.length}
+    </span>
+  )}
+</a>
+
+<style>
+  .card {
+    position: relative;
+  }
+  .card__from {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    color: var(--color-muted);
+  }
+  .card__category {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .card__title {
+    font-size: var(--text-base);
+  }
+  @media (min-width: 768px) {
+    .card__title {
+      font-size: var(--text-lg);
+    }
+  }
+  .card__count {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+  }
+</style>

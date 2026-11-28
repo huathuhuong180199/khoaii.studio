@@ -1,0 +1,92 @@
+---
+import type { Product } from '@/lib/products';
+import Filters from './Filters.astro';
+import ProductCard from './ProductCard.astro';
+
+interface Props {
+  products: Product[];
+}
+
+const { products } = Astro.props;
+---
+
+<section class="catalog" id="san-pham" aria-labelledby="catalog-title">
+  <div class="container">
+    <div class="catalog__head">
+      <h2 id="catalog-title">Sản phẩm</h2>
+      <p class="text-muted" data-result-count aria-live="polite">
+        {products.length} sản phẩm
+      </p>
+    </div>
+
+    {products.length > 1 && <Filters products={products} />}
+
+    {products.length > 0 ? (
+      <ul class="catalog__grid" role="list" data-product-grid>
+        {products.map((product, i) => (
+          <li>
+            <ProductCard product={product} eager={i < 2} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="catalog__empty">Chưa có sản phẩm nào. Vui lòng quay lại sau.</p>
+    )}
+
+    <div class="catalog__empty" data-empty-state hidden>
+      <p>Không tìm thấy sản phẩm phù hợp.</p>
+      <button class="btn btn--ghost" type="button" data-reset-filters>
+        Xóa bộ lọc
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .catalog {
+    scroll-margin-top: 72px; /* sticky header height */
+    padding-top: var(--space-6);
+  }
+  .catalog__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+  .catalog__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .catalog__grid > li {
+    display: flex;
+  }
+  @media (min-width: 768px) {
+    .catalog__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+  }
+  @media (min-width: 1024px) {
+    .catalog__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+  }
+  .catalog__empty {
+    padding: var(--space-7) var(--space-4);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--color-muted);
+  }
+  div.catalog__empty:not([hidden]) {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+  }
+</style>

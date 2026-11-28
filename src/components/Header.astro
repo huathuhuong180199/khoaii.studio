@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import logoMark from '@/assets/brand/logo-mark.png';
+import { site } from '@/site.config';
+---
+
+<header class="header">
+  <div class="container header__inner">
+    <a class="header__brand" href="/" aria-label={`${site.name} – Trang chủ`}>
+      <Image
+        class="header__mark logo-blend"
+        src={logoMark}
+        alt=""
+        width={44}
+        height={44}
+        densities={[1, 2, 3]}
+        loading="eager"
+      />
+      <span class="header__name">{site.name}</span>
+    </a>
+    <nav aria-label="Chính">
+      <a class="header__link" href="#san-pham">
+        Sản phẩm
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+    backdrop-filter: blur(6px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    gap: var(--space-4);
+  }
+  .header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .header__mark {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm); /* logo paper is the same cream as --color-bg */
+  }
+  .header__name {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+  }
+  .header__link {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-pill);
+  }
+  .header__link:hover {
+    background: var(--color-surface);
+  }
+</style>

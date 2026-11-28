@@ -1,0 +1,9 @@
+/*
+ * Self-hosted fonts (via Fontsource). Each @font-face has a unicode-range,
+ * so browsers only download the subsets a page actually uses
+ * (latin + vietnamese for this site).
+ */
+@import '@fontsource-variable/lora/wght.css'; /* headings, 400–700 variable */
+@import '@fontsource/be-vietnam-pro/400.css'; /* body */
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
