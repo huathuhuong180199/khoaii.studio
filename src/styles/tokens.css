@@ -88,6 +88,11 @@
   --shadow: 0 4px 14px rgb(58 44 34 / 0.08), 0 1px 3px rgb(58 44 34 / 0.06);
   --shadow-lg: 0 20px 50px rgb(58 44 34 / 0.18);
 
+  /* ---------- Photos ---------- */
+  /* lightens product photos on screen only; the image files are untouched.
+     Raise brightness for lighter, set to `none` to turn off. */
+  --photo-filter: brightness(1.1) saturate(1.03);
+
   /* ---------- Motion ---------- */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration: 180ms;

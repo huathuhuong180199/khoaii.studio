@@ -359,6 +359,7 @@ import { site } from '@/site.config';
     width: 100%;
     height: 100%;
     object-fit: contain; /* never crop the product */
+    filter: var(--photo-filter);
     user-select: none;
   }
 
@@ -421,6 +422,7 @@ import { site } from '@/site.config';
     width: 52px;
     height: 65px;
     object-fit: cover;
+    filter: var(--photo-filter);
     border-radius: calc(var(--radius-sm) - 2px);
   }
 
