@@ -1,12 +1,13 @@
 ---
 import { Image } from 'astro:assets';
 import logoMark from '@/assets/brand/logo-mark.png';
+import { withBase } from '@/lib/url';
 import { site } from '@/site.config';
 ---
 
 <header class="header">
   <div class="container header__inner">
-    <a class="header__brand" href="/" aria-label={`${site.name} – Trang chủ`}>
+    <a class="header__brand" href={withBase('/')} aria-label={`${site.name} – Trang chủ`}>
       <Image
         class="header__mark logo-blend"
         src={logoMark}

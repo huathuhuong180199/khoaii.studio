@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import { withBase } from '@/lib/url';
 import { site } from '@/site.config';
 
 interface Props {
@@ -25,10 +26,10 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32.png')} />
+    <link rel="icon" type="image/png" sizes="64x64" href={withBase('/favicon-64.png')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={withBase('/icon-192.png')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <meta name="theme-color" content="#f6efe4" />
 
     <!-- Link previews (Facebook, Zalo, Messenger) -->
