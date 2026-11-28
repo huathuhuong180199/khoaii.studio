@@ -15,11 +15,18 @@ export const site = {
     'Móc khóa thú bông làm thủ công bằng tay: mèo, gấu, hổ, chim cánh cụt… nhỏ xinh để đeo balo, túi xách hoặc làm quà tặng.',
 
   hero: {
-    eyebrow: 'Handmade · Nhỏ xinh · Độc bản',
-    title: 'Móc khóa thú bông làm bằng cả trái tim',
+    eyebrow: 'Handmade · Personalized · Made with love',
+    title: 'Thế giới nhỏ kỳ diệu, chờ cậu ghé chơi!',
     intro:
-      'Từng bé mèo, gấu, hổ… được khâu tay tỉ mỉ từ vải, đính nút và phụ kiện xinh xắn. Không bé nào giống hệt bé nào.',
-    cta: 'Xem sản phẩm',
+      'Mỗi bé mèo đều được mình làm thủ công và hoàn thiện tỉ mỉ qua từng công đoạn. Người bạn nhỏ để mang theo bên mình và làm quà tặng cho những người thương yêu 💚\nBạn cũng có thể đặt làm một người bạn nhỏ theo ý thích, hoặc từ chính hình ảnh bé thú cưng thân yêu của mình, nhắn tin trực tiếp IG giúp Khoai ha! ^^',
+    cta: 'Khám phá thế giới nhỏ',
+  },
+
+  /** "Liên hệ" button in the product popup. */
+  contact: {
+    label: 'Liên hệ với Khoaii',
+    /** ig.me/m/<handle> opens an Instagram DM with the shop directly. */
+    url: 'https://ig.me/m/khoaii.studio',
   },
 
   footer: {

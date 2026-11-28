@@ -82,6 +82,8 @@ const { eyebrow, title, intro, cta } = site.hero;
   .hero__intro {
     font-size: var(--text-lg);
     color: var(--color-muted);
+    /* honour \n line breaks in the intro copy */
+    white-space: pre-line;
   }
   .hero__cta {
     margin-top: var(--space-2);

@@ -6,6 +6,7 @@
  * URL:  opens for "#p/<slug>" — product cards link there, so links are shareable
  *       and the phone's back button closes the popup.
  */
+import { site } from '@/site.config';
 ---
 
 <dialog class="modal pm" id="product-modal" aria-labelledby="pm-title">
@@ -77,6 +78,31 @@
         <p class="pm__variant" data-pm-variant hidden></p>
       </div>
       <p class="pm__desc" data-pm-desc></p>
+      <a
+        class="btn btn--primary pm__contact"
+        href={site.contact.url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg
+          class="pm__contact-icon"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle>
+        </svg>
+        {site.contact.label}
+        <span class="pm__contact-heart" aria-hidden="true">♡</span>
+      </a>
     </div>
   </div>
 </dialog>
@@ -444,6 +470,42 @@
   .pm__desc {
     color: var(--color-text);
     white-space: pre-line; /* keep line breaks from product.json */
+  }
+
+  /* cute contact button: soft shadow, little heart that bounces on hover */
+  .pm__contact {
+    margin-top: var(--space-2);
+    box-shadow: var(--shadow);
+  }
+  .pm__contact-heart {
+    display: inline-block;
+    font-size: var(--text-base);
+    transition: transform var(--duration) var(--ease);
+  }
+  .pm__contact:hover .pm__contact-heart,
+  .pm__contact:focus-visible .pm__contact-heart {
+    animation: heart-bounce 700ms var(--ease) infinite;
+  }
+  .pm__contact:hover .pm__contact-icon {
+    transform: rotate(-8deg);
+  }
+  .pm__contact-icon {
+    transition: transform var(--duration) var(--ease);
+  }
+  @keyframes heart-bounce {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.3) translateY(-1px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pm__contact:hover .pm__contact-heart,
+    .pm__contact:focus-visible .pm__contact-heart {
+      animation: none;
+    }
   }
 
   @media (min-width: 900px) {
