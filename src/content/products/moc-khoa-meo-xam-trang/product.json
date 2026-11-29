@@ -1,6 +1,6 @@
 {
   "name": "Móc khóa mèo xám trắng",
-  "price": 120000,
+  "price": 139000,
   "category": "Mèo",
   "description": "☁\uFE0F #Cloudy\n\nCloudy là người bạn nhỏ yêu những ngày bình yên và những điều giản dị. ☁\uFE0F\uD83E\uDEE7✨ \n\nEm thích nằm dài bên khung cửa sổ, ngắm những đám mây trôi lững lờ trên bầu trời và lắng nghe tiếng mưa tí tách ngoài hiên. \uD83D\uDCA6\uD83C\uDF27\uFE0F\n\nCloudy không phải là một người bạn quá ồn ào, nhưng luôn biết cách khiến những ngày bình thường trở nên dịu dàng hơn. ☀\uFE0F\uD83C\uDF24\uFE0F \uD83E\uDD0D\n\n#handmade with love, just for you",
   "images": [
@@ -19,10 +19,10 @@
     "./13.jpg",
     "./14.jpg",
     "./15.jpg",
-    "./16.jpg",
-    "./17.jpg",
-    "./18.jpg",
-    "./19.jpg"
+    { "src": "./16.jpg", "price": 169000 },
+    { "src": "./17.jpg", "price": 169000 },
+    { "src": "./18.jpg", "price": 169000 },
+    { "src": "./19.jpg", "price": 169000 }
   ],
   "order": 4
 }

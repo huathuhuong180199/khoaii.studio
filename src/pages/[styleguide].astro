@@ -5,7 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { formatPrice } from '@/lib/formatPrice';
+import { formatPrice, formatPriceRange } from '@/lib/formatPrice';
 import { getProducts } from '@/lib/products';
 
 export function getStaticPaths() {
@@ -160,7 +160,7 @@ const products = await getProducts();
                 {p.category}
               </span>
               <span class="card__title">{p.name}</span>
-              <span class="price">{formatPrice(p.price)}</span>
+              <span class="price">{formatPriceRange(p.basePrice)}</span>
             </div>
           </button>
         ))}

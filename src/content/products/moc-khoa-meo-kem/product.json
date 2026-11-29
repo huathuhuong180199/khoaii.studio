@@ -1,8 +1,17 @@
 {
   "name": "Móc khóa mèo trắng kem",
-  "price": 120000,
+  "price": 155000,
   "category": "Mèo",
   "description": "☕\uFE0F Latte \nMột em mèo nhỏ mang sắc kem dịu dàng, đôi tai và bàn chân nâu xinh xắn - bé mèo Xiêm đáng iêuu \uD83E\uDD68\n\nBiscuit diện chiếc quần yếm caro vintage, điểm thêm ngôi sao vàng lấp lánh và một chiếc bánh quy nhỏ xíu. \uD83C\uDF6A✨\uD83C\uDF43 \n\nMột người bạn nhỏ dành cho những ai yêu thích gam màu ấm áp và phong cách vintage đáng yêu. ♡\n \n#handmade with love, just for you",
-  "images": ["./01.jpg", "./02.jpg", "./03.jpg", "./04.jpg", "./05.jpg", "./06.jpg", "./07.jpg", "./08.mp4"],
+  "images": [
+    "./01.jpg",
+    { "src": "./02.jpg", "price": 165000 },
+    "./03.jpg",
+    "./04.jpg",
+    "./05.jpg",
+    "./06.jpg",
+    "./07.jpg",
+    "./08.mp4"
+  ],
   "order": 11
 }

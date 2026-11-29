@@ -7,7 +7,7 @@
  * misspelled photo makes `astro build` fail with "ImageNotFound".
  */
 import { getImage } from 'astro:assets';
-import { formatPrice } from './formatPrice';
+import { formatPriceRange } from './formatPrice';
 import type { Product } from './products';
 
 interface GalleryItemBase {
@@ -56,7 +56,7 @@ export async function toClientProducts(products: Product[]): Promise<ClientProdu
               kind: 'video',
               src: m.src,
               alt: `${p.name} – video ${i + 1}/${total}`,
-              priceText: formatPrice(p.price),
+              priceText: formatPriceRange(p.basePrice),
             };
           }
           const { image, price, label } = m;
@@ -72,7 +72,7 @@ export async function toClientProducts(products: Product[]): Promise<ClientProdu
             height: image.height,
             thumb: thumb.src,
             alt: `${p.name}${label ? ` – ${label}` : ''} – ảnh ${i + 1}/${total}`,
-            priceText: formatPrice(price ?? p.price),
+            priceText: formatPriceRange(price ?? p.basePrice),
             ...(label ? { label } : {}),
           };
         }),
@@ -81,7 +81,7 @@ export async function toClientProducts(products: Product[]): Promise<ClientProdu
         slug: p.slug,
         name: p.name,
         price: p.price,
-        priceText: formatPrice(p.price),
+        priceText: formatPriceRange(p.basePrice),
         category: p.category,
         description: p.description,
         images,

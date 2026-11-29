@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { parsePrice } from './lib/price';
 
 /**
  * Products — one folder per product:
@@ -15,6 +16,16 @@ import { z } from 'astro/zod';
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Gallery entries with these extensions are videos (01.mp4 …), everything else is a photo. */
 export const VIDEO_PATTERN = /^\.\/[^/]+\.(mp4|webm|mov)$/i;
+
+/** A price: 120000 or "155000-175000" → { min, max } (see src/lib/price.ts). */
+const priceSchema = z.union([z.number(), z.string()]).transform((value, ctx) => {
+  const result = parsePrice(value);
+  if (typeof result === 'string') {
+    ctx.addIssue({ code: 'custom', message: result });
+    return z.NEVER;
+  }
+  return result;
+});
 
 const products = defineCollection({
   loader: glob({
@@ -34,16 +45,15 @@ const products = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string().trim().min(1, 'name is required'),
-      price: z
-        .number()
-        .int('price must be a whole number of VND, e.g. 450000')
-        .positive('price must be greater than 0'),
+      /** 120000, or a range "155000-175000" (shown as "155.000 – 175.000 ₫"). */
+      price: priceSchema,
       category: z.string().trim().min(1, 'category is required'),
       description: z.string().trim().min(1, 'description is required'),
       /**
        * Paths relative to product.json. The first photo is the cover. Each entry is either
        *   "./01.jpg"                                         → uses the product price
        *   { "src": "./05.jpg", "price": 150000, "label": "Mẫu váy ren" }
+       *   { "src": "./06.jpg", "price": "155000-175000" }   (ranges work here too)
        *                                                      → this photo shows its own price
        *                                                        (and optional label) in the popup
        */
@@ -54,11 +64,7 @@ const products = defineCollection({
             z.string().regex(VIDEO_PATTERN),
             z.object({
               src: image(),
-              price: z
-                .number()
-                .int('photo price must be a whole number of VND, e.g. 150000')
-                .positive('photo price must be greater than 0')
-                .optional(),
+              price: priceSchema.optional(),
               label: z.string().trim().min(1).optional(),
             }),
             image(),

@@ -1,8 +1,16 @@
 {
   "name": "Móc khóa mèo tam thể",
-  "price": 120000,
+  "price": 149000,
   "category": "Mèo",
   "description": "\uD83E\uDD55 #Carrot\n\nCarrot là em mèo nhỏ mang trên mình những mảng màu thật đặc biệt. Em thích những buổi dạo chơi dưới nắng, những khu vườn đầy hoa cỏ. \uD83C\uDF37\uD83C\uDF3B\n\nCarrot tin rằng mỗi món đồ đều có một câu chuyện riêng, cũng giống như mỗi ngày đều ẩn chứa những điều thú vị đang chờ được khám phá. \uD83C\uDF70✨\n\nMột cô mèo nhỏ với chiếc túi đầy những điều bất ngờ và một thế giới đầy màu sắc. \uD83C\uDF3C\n\n#handmade with love, just for you",
-  "images": ["./01.jpg", "./02.jpg", "./03.jpg", "./04.jpg", "./05.jpg", "./06.jpg", "./07.jpg"],
+  "images": [
+    "./01.jpg",
+    "./02.jpg",
+    "./03.jpg",
+    { "src": "./04.jpg", "price": 155000 },
+    { "src": "./05.jpg", "price": 165000 },
+    { "src": "./06.jpg", "price": 165000 },
+    { "src": "./07.jpg", "price": 155000 }
+  ],
   "order": 5
 }

@@ -21,14 +21,18 @@ export interface PriceRange {
   varies: boolean;
 }
 
-/** Price range of a product: its base price plus any per-photo prices. */
+type PriceInput = number | { min: number; max: number };
+
+/** Price range of a product: its base price plus any per-photo prices (each may be a range). */
 export function getPriceRange(
-  basePrice: number,
-  photoPrices: readonly (number | undefined)[] = [],
+  basePrice: PriceInput,
+  photoPrices: readonly (PriceInput | undefined)[] = [],
 ): PriceRange {
-  const all = [basePrice, ...photoPrices.filter((p): p is number => p !== undefined)];
-  const min = Math.min(...all);
-  const max = Math.max(...all);
+  const all = [basePrice, ...photoPrices.filter((p): p is PriceInput => p !== undefined)].map(
+    (p) => (typeof p === 'number' ? { min: p, max: p } : p),
+  );
+  const min = Math.min(...all.map((p) => p.min));
+  const max = Math.max(...all.map((p) => p.max));
   return { min, max, varies: min !== max };
 }
 

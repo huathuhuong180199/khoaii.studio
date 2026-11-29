@@ -1,23 +1,23 @@
 {
   "name": "Móc khóa mèo đen",
-  "price": 120000,
+  "price": 149000,
   "category": "Mèo",
   "description": "\uD83D\uDDA4  #Oreo\n\nOreo là người bạn nhỏ có vẻ ngoài trầm tính, đôi mắt long lanh và một chút bí ẩn. ✨\uD83D\uDDA4\n\nEm thích những buổi tối yên tĩnh, ngồi bên cửa sổ ngắm ánh trăng và những vì sao lấp lánh. \uD83C\uDF19⭐\uFE0F\n\nOreo luôn tò mò, thích những điều mới mẻ và luôn háo hức với những chuyến phiêu lưu nho nhỏ. \uD83C\uDF4E\uD83C\uDF32\n\n#handmade with love, just for you",
   "images": [
-    "./01.jpg",
+    { "src": "./01.jpg", "price": 165000 },
     "./02.jpg",
     "./03.jpg",
     "./04.jpg",
-    "./05.jpg",
+    { "src": "./05.jpg", "price": 155000 },
     "./06.jpg",
     "./07.jpg",
-    "./08.jpg",
+    { "src": "./08.jpg", "price": 155000 },
     "./09.jpg",
-    "./10.jpg",
+    { "src": "./10.jpg", "price": 155000 },
     "./11.jpg",
     "./12.jpg",
-    "./13.jpg",
-    "./14.jpg"
+    { "src": "./13.jpg", "price": 165000 },
+    { "src": "./14.jpg", "price": 165000 }
   ],
   "order": 3
 }

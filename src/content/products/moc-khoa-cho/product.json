@@ -1,19 +1,19 @@
 {
   "name": "Móc khóa chó cute",
-  "price": 120000,
+  "price": 175000,
   "category": "Chó",
   "description": "🐶 𝑳𝒊𝒕𝒕𝒍𝒆 𝒅𝒐𝒈𝒔, 𝒃𝒊𝒈 𝒍𝒐𝒗𝒆 ♡\n\nMỗi bé cún đều có một dáng vẻ và nét đáng yêu rất riêng. Có bạn với đôi tai cụp xinh xắn, bạn lại có bộ lông hai màu đặc trưng hay chiếc mũi nhỏ lúc nào cũng tò mò khám phá thế giới. ✨🐶\n\nTại Khoai, những người bạn bốn chân ấy có thể được biến thành những chiếc móc khoá vải handmade tí hon, mang theo những đặc điểm thân thương nhất của các bé.\n\nKhoai nhận custom theo ảnh thú cưng của bạn, từ màu lông, dáng tai, biểu cảm cho đến trang phục và phụ kiện nhỏ xinh.\n\nĐể mỗi chiếc móc khoá không chỉ là một món đồ handmade, mà còn là một phiên bản thu nhỏ của người bạn đặc biệt mà bạn yêu thương. 🐾\n\n#handmade with love, just for you",
   "images": [
-    "./01.jpg",
-    "./02.jpg",
-    "./03.jpg",
-    "./04.jpg",
-    "./05.jpg",
+    { "src": "./01.jpg", "price": 175000 },
+    { "src": "./02.jpg", "price": 179000 },
+    { "src": "./03.jpg", "price": 229000 },
+    { "src": "./04.jpg", "price": 179000 },
+    { "src": "./05.jpg", "price": 229000 },
     "./06.jpg",
     "./07.jpg",
-    "./08.jpg",
+    { "src": "./08.jpg", "price": 179000 },
     "./09.jpg",
-    "./10.jpg",
+    "./10.mp4",
     "./11.mp4",
     "./12.mp4",
     "./13.mp4",
@@ -21,8 +21,7 @@
     "./15.mp4",
     "./16.mp4",
     "./17.mp4",
-    "./18.mp4",
-    "./19.mp4"
+    "./18.mp4"
   ],
   "order": 4
 }

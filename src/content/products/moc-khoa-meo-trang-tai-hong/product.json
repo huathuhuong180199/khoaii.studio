@@ -1,15 +1,15 @@
 {
   "name": "Móc khóa mèo trắng tai hồng",
-  "price": 120000,
+  "price": 139000,
   "category": "Mèo",
   "description": "\uD83C\uDF53 #Berry \n\nBerry là em mèo yêu những điều ngọt ngào. Em thích những buổi sáng thong thả, những giỏ dâu tây chín mọng và những chuyến dạo chơi qua các cửa hàng xinh xắn. \uD83C\uDF53\uD83C\uDF70\nMỗi outfit của ẻm đều được đính tỉ mỉ và chi tiết để tạo nên vẻ đáng yêu của ẻm.\n\nBerry tin rằng thế giới này có vô vàn điều đáng yêu đang chờ được khám phá. Chỉ cần một ngày nắng đẹp và một người bạn đồng hành, chuyến phiêu lưu nhỏ nào cũng trở nên thật đặc biệt. \uD83C\uDF80\uD83C\uDF31\n\n#handmade with love, just for you",
   "images": [
-    "./01.jpg",
+    { "src": "./01.jpg", "price": 129000 },
     "./02.jpg",
-    "./03.jpg",
+    { "src": "./03.jpg", "price": 129000 },
     "./04.jpg",
     "./05.jpg",
-    "./06.jpg",
+    { "src": "./06.jpg", "price": 129000 },
     "./07.jpg",
     "./08.jpg",
     "./09.jpg",
@@ -19,7 +19,7 @@
     "./13.jpg",
     "./14.jpg",
     "./15.jpg",
-    "./16.jpg",
+    { "src": "./16.jpg", "price": 155000 },
     "./17.jpg",
     "./18.jpg"
   ],

@@ -1,6 +1,6 @@
 {
   "name": "Móc khóa mèo nâu",
-  "price": 120000,
+  "price": 149000,
   "category": "Mèo",
   "description": "\uD83C\uDF30 #Chestnut \n\nChestnut là những người bạn nhỏ yêu thích những điều giản dị và ngọt ngào. ✨\uD83C\uDF6D\n\nEm thích những buổi chiều nằm dài bên cửa sổ, mùi bánh quy mới nướng và những khu vườn nhỏ đầy hoa. \uD83D\uDC90\uD83C\uDF37\uD83C\uDF3B\n\nCó khi em dịu dàng, có khi hơi tinh nghịch, nhưng lúc nào cũng mang đến cảm giác ấm áp như một chiếc ôm nhỏ. \uD83E\uDD0E\n\nChestnut có hai sắc màu: nâu caramel ngọt ngào và nâu chocolate trầm ấm. Dù mang màu áo nào, mỗi bé đều có một nét đáng yêu rất riêng. \uD83C\uDF3C\n \n#handmade with love, just for you",
   "images": [
@@ -9,8 +9,8 @@
     "./03.jpg",
     "./04.jpg",
     "./05.jpg",
-    "./06.jpg",
-    "./07.jpg",
+    { "src": "./06.jpg", "price": 295000 },
+    { "src": "./07.jpg", "price": 285000 },
     "./08.jpg"
   ],
   "order": 6
