@@ -1,9 +1,9 @@
 {
-  "name": "Móc khóa hổ cam đeo kính",
+  "name": "Móc khóa hổ",
   "price": 165000,
   "category": "Hổ",
   "description": "\uD83D\uDC2F Toto – The Little Tiger\n\nToto là chú hổ nhỏ mang trong mình tinh thần của một nhà thám hiểm tí hon. ✨\uD83C\uDF32\n\nToto thích lang thang trong những khu rừng xanh, ngắm nhìn những chiếc lá đung đưa và tò mò khám phá mọi thứ xung quanh. \uD83C\uDF32\uD83C\uDF37\n\nĐôi khi, Toto cũng thích nằm dài dưới bóng cây, tận hưởng những buổi chiều đầy nắng và mơ về những chuyến phiêu lưu tiếp theo. \uD83C\uDF3F\uD83C\uDF42\uD83C\uDF43\n\n#handmade with love, just for you",
   "images": ["./01.jpg", "./02.jpg", { "src": "./03.jpg", "price": 155000 }, { "src": "./04.jpg", "price": 155000 }
   ],
-  "order": 9
+  "order": 11
 }

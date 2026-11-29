@@ -1,8 +1,8 @@
 {
-  "name": "Móc khóa chuột xám đeo kính",
+  "name": "Móc khóa chuột",
   "price": 155000,
   "category": "Chuột",
   "description": "\uD83D\uDC2D Miso – The Little Bookworm\n\nMiso là một chú chuột nhỏ mê sách và thích khám phá thế giới qua từng trang giấy. \uD83D\uDCD2\uD83D\uDCDA✨\n\nMiso có thể ngồi hàng giờ trong góc nhỏ yêu thích, đọc sách, ghi chép và mơ mộng về những chuyến phiêu lưu xa xôi. \uD83C\uDF3F\uD83E\uDEE7✨\n\nMột người bạn nhỏ dành cho những tâm hồn yêu sự bình yên. \uD83D\uDCDA\n\n#handmade with love, just for you",
   "images": ["./01.jpg", { "src": "./02.jpg", "price": 165000 }, "./03.jpg"],
-  "order": 12
+  "order": 14
 }

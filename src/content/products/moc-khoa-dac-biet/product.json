@@ -1,5 +1,5 @@
 {
-  "name": "Móc khóa đặc biệt",
+  "name": "Móc khóa đặc biệt (Phiên bản thêm đuôi + card visit)",
   "price": 189000,
   "category": "Bộ sưu tập",
   "description": "#handmade with love, just for you",
@@ -50,5 +50,5 @@
     "./44.mp4",
     "./45.mp4"
   ],
-  "order": 4
+  "order": 9
 }

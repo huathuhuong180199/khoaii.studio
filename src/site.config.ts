@@ -16,7 +16,7 @@ export const site = {
 
   hero: {
     eyebrow: 'Handmade · Personalized · Made with love',
-    title: 'Thế giới nhỏ kỳ diệu, chờ cậu ghé chơi!',
+    title: 'Thế giới nhỏ diệu kỳ, mời cậu ghé chơi!',
     intro:
       'Mỗi bé mèo đều được mình làm thủ công và hoàn thiện tỉ mỉ qua từng công đoạn. Người bạn nhỏ để mang theo bên mình và làm quà tặng cho những người thương yêu 💚\nBạn cũng có thể đặt làm một người bạn nhỏ theo ý thích, hoặc từ chính hình ảnh bé thú cưng thân yêu của mình, nhắn tin trực tiếp IG giúp Khoai ha! ^^',
     cta: 'Khám phá thế giới nhỏ',
