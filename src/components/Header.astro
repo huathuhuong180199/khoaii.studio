@@ -103,8 +103,9 @@ const { current = 'products' } = Astro.props;
       display: none;
     }
   }
-  /* small phones: tighter spacing; the logo alone stands for the brand name */
-  @media (max-width: 420px) {
+  /* phones (incl. large ones up to 520px): the logo alone stands for the brand name,
+     tighter spacing — brand name + three links don't fit in one row here */
+  @media (max-width: 520px) {
     .header__name {
       display: none;
     }
@@ -115,11 +116,18 @@ const { current = 'products' } = Astro.props;
       width: 36px;
       height: 36px;
     }
-    .header__name {
-      font-size: var(--text-base);
-    }
     .header__link {
       padding-inline: var(--space-2);
+    }
+  }
+  /* very small phones (≤ 360px): squeeze the links a little more */
+  @media (max-width: 360px) {
+    .header__nav {
+      gap: 0;
+    }
+    .header__link {
+      padding-inline: 6px;
+      font-size: 0.8125rem;
     }
   }
   .header__link[aria-current='page'] {
