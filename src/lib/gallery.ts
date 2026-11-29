@@ -1,6 +1,7 @@
 /**
  * Build-time: turns every product photo into optimized WebP + srcset, and returns
- * plain JSON the browser can use for the modal gallery (Epic 5).
+ * plain JSON the browser can use for the modal gallery (Epic 5). Videos are passed
+ * through as their bundled URL.
  *
  * Side benefit: every photo listed in product.json is processed here, so a missing or
  * misspelled photo makes `astro build` fail with "ImageNotFound".
@@ -9,17 +10,30 @@ import { getImage } from 'astro:assets';
 import { formatPrice } from './formatPrice';
 import type { Product } from './products';
 
-export interface GalleryImage {
-  src: string;
-  srcset: string;
-  width: number;
-  height: number;
+interface GalleryItemBase {
   alt: string;
-  /** Price shown while this photo is active (photo price, or the product price). */
+  /** Price shown while this item is active (photo price, or the product price). */
   priceText: string;
   /** Optional variant name shown under the price, e.g. "Mẫu váy ren". */
   label?: string;
 }
+
+export interface GalleryImage extends GalleryItemBase {
+  kind: 'photo';
+  src: string;
+  srcset: string;
+  width: number;
+  height: number;
+  /** Small WebP for the thumbnail strip. */
+  thumb: string;
+}
+
+export interface GalleryVideo extends GalleryItemBase {
+  kind: 'video';
+  src: string;
+}
+
+export type GalleryItem = GalleryImage | GalleryVideo;
 
 export interface ClientProduct {
   slug: string;
@@ -28,29 +42,40 @@ export interface ClientProduct {
   priceText: string;
   category: string;
   description: string;
-  images: GalleryImage[];
-  thumbs: string[];
+  images: GalleryItem[];
 }
 
 export async function toClientProducts(products: Product[]): Promise<ClientProduct[]> {
   return Promise.all(
     products.map(async (p) => {
+      const total = p.media.length;
       const images = await Promise.all(
-        p.photos.map(async ({ image, price, label }, i) => {
-          const large = await getImage({ src: image, widths: [480, 800, 1200], format: 'webp' });
+        p.media.map(async (m, i): Promise<GalleryItem> => {
+          if (m.kind === 'video') {
+            return {
+              kind: 'video',
+              src: m.src,
+              alt: `${p.name} – video ${i + 1}/${total}`,
+              priceText: formatPrice(p.price),
+            };
+          }
+          const { image, price, label } = m;
+          const [large, thumb] = await Promise.all([
+            getImage({ src: image, widths: [480, 800, 1200], format: 'webp' }),
+            getImage({ src: image, width: 160, format: 'webp' }),
+          ]);
           return {
+            kind: 'photo',
             src: large.src,
             srcset: large.srcSet.attribute,
             width: image.width,
             height: image.height,
-            alt: `${p.name}${label ? ` – ${label}` : ''} – ảnh ${i + 1}/${p.photos.length}`,
+            thumb: thumb.src,
+            alt: `${p.name}${label ? ` – ${label}` : ''} – ảnh ${i + 1}/${total}`,
             priceText: formatPrice(price ?? p.price),
             ...(label ? { label } : {}),
           };
         }),
-      );
-      const thumbs = await Promise.all(
-        p.images.map(async (img) => (await getImage({ src: img, width: 160, format: 'webp' })).src),
       );
       return {
         slug: p.slug,
@@ -60,7 +85,6 @@ export async function toClientProducts(products: Product[]): Promise<ClientProdu
         category: p.category,
         description: p.description,
         images,
-        thumbs,
       };
     }),
   );

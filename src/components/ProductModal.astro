@@ -121,24 +121,7 @@ const BULBS = 12;
 </dialog>
 
 <script>
-  interface GalleryImage {
-    src: string;
-    srcset: string;
-    width: number;
-    height: number;
-    alt: string;
-    priceText: string;
-    label?: string;
-  }
-  interface ClientProduct {
-    slug: string;
-    name: string;
-    priceText: string;
-    category: string;
-    description: string;
-    images: GalleryImage[];
-    thumbs: string[];
-  }
+  import type { ClientProduct } from '@/lib/gallery';
 
   const HASH_PREFIX = '#p/';
   const dataEl = document.getElementById('product-data');
@@ -182,6 +165,19 @@ const BULBS = 12;
           slide.setAttribute('role', 'group');
           slide.setAttribute('aria-roledescription', 'slide');
           slide.setAttribute('aria-label', `${i + 1} / ${p.images.length}`);
+          if (img.kind === 'video') {
+            const v = document.createElement('video');
+            v.src = img.src;
+            v.controls = true;
+            v.muted = true; // muted autoplay is allowed everywhere; the controls can unmute
+            v.loop = true;
+            v.playsInline = true;
+            v.preload = i < 2 ? 'metadata' : 'none';
+            v.setAttribute('aria-label', img.alt);
+            slide.classList.add('pm__slide--video');
+            slide.append(v);
+            return slide;
+          }
           const el = document.createElement('img');
           el.src = img.src;
           el.srcset = img.srcset;
@@ -198,14 +194,27 @@ const BULBS = 12;
       );
 
       thumbs.replaceChildren(
-        ...p.thumbs.map((src, i) => {
+        ...p.images.map((item, i) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'pm__thumb';
-          b.setAttribute('aria-label', `Xem ảnh ${i + 1}`);
+          b.setAttribute('aria-label', `Xem ${item.kind === 'video' ? 'video' : 'ảnh'} ${i + 1}`);
           b.addEventListener('click', () => goTo(i));
+          if (item.kind === 'video') {
+            // first frame as the thumbnail (#t= makes browsers seek past a black frame)
+            b.classList.add('pm__thumb--video');
+            const v = document.createElement('video');
+            v.src = `${item.src}#t=0.1`;
+            v.muted = true;
+            v.playsInline = true;
+            v.preload = 'metadata';
+            v.tabIndex = -1;
+            v.setAttribute('aria-hidden', 'true');
+            b.append(v);
+            return b;
+          }
           const t = document.createElement('img');
-          t.src = src;
+          t.src = item.thumb;
           t.alt = '';
           t.loading = 'lazy';
           t.width = 64;
@@ -239,6 +248,8 @@ const BULBS = 12;
       variantEl.textContent = photo.label ?? '';
       variantEl.hidden = !photo.label;
 
+      syncVideos();
+
       prevBtn.disabled = i === 0;
       nextBtn.disabled = i === total - 1;
       thumbs.querySelectorAll('.pm__thumb').forEach((t, ti) => {
@@ -246,6 +257,19 @@ const BULBS = 12;
           t.setAttribute('aria-current', 'true');
           t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         } else t.removeAttribute('aria-current');
+      });
+    }
+
+    /** Play (muted, looping) only the video on the active slide; pause every other one. */
+    function syncVideos() {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.querySelectorAll<HTMLElement>('.pm__slide').forEach((slide, si) => {
+        const v = slide.querySelector('video');
+        if (!v) return;
+        if (si === index && dialog!.open && !reduce) {
+          v.preload = 'auto';
+          v.play().catch(() => {}); // blocked autoplay: the controls are still there
+        } else if (!v.paused) v.pause();
       });
     }
 
@@ -287,6 +311,7 @@ const BULBS = 12;
       openedByNav = byNav;
       render(p);
       if (!dialog!.open) dialog!.showModal();
+      syncVideos(); // first slide may be a video once the dialog is open
       return true;
     }
 
@@ -299,6 +324,7 @@ const BULBS = 12;
     // Fires for ✕, backdrop, Esc and hashchange-close: keep the URL in sync.
     dialog.addEventListener('close', () => {
       current = null;
+      track.querySelectorAll('video').forEach((v) => v.pause());
       if (slugFromHash()) {
         if (openedByNav) history.back();
         else history.replaceState(null, '', location.pathname + location.search);
@@ -449,6 +475,14 @@ const BULBS = 12;
     scroll-snap-stop: always;
     position: relative;
   }
+  .pm__track :global(.pm__slide video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: var(--color-surface-sunken);
+  }
   .pm__track :global(.pm__slide img) {
     position: absolute;
     inset: 0;
@@ -513,6 +547,31 @@ const BULBS = 12;
   .pm__thumbs :global(.pm__thumb[aria-current='true']) {
     border-color: var(--color-accent);
     opacity: 1;
+  }
+  .pm__thumbs :global(.pm__thumb--video) {
+    position: relative;
+  }
+  /* ▶ badge on video thumbnails */
+  .pm__thumbs :global(.pm__thumb--video::after) {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 22px;
+    height: 22px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-text) 65%, transparent)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7v10l8-5z' fill='white'/%3E%3C/svg%3E")
+      center / 16px no-repeat;
+    pointer-events: none;
+  }
+  .pm__thumbs :global(.pm__thumb video) {
+    display: block;
+    width: 52px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: calc(var(--radius-sm) - 2px);
+    pointer-events: none;
   }
   .pm__thumbs :global(.pm__thumb img) {
     width: 52px;

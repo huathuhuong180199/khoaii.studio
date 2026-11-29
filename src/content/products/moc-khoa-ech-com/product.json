@@ -1,0 +1,25 @@
+{
+  "name": "Móc khóa ếch Matcha",
+  "price": 120000,
+  "category": "Ếch",
+  "description": "🐸 Matcha\n\nXin chào, chúng mình là những bạn ếch nhỏ đến từ khu vườn xanh mát! 🌿🌻\n\nMột bạn thích những chiếc áo màu kem điểm ngôi sao nhỏ, một bạn lại mê chiếc váy hồng chấm bi cùng chiếc túi len đỏ xinh xắn… \n\nMỗi bạn đều được Khoai may thủ công từ vải linen, tỉ mỉ thêm từng hạt cườm, chiếc cúc và những món phụ kiện bé xíu. 🍀🍃\n\n#handmade with love, just for you",
+  "images": [
+    "./01.jpg",
+    "./02.jpg",
+    "./03.jpg",
+    "./04.jpg",
+    "./05.jpg",
+    "./06.jpg",
+    "./07.jpg",
+    "./08.jpg",
+    "./09.jpg",
+    "./10.jpg",
+    "./11.jpg",
+    "./12.jpg",
+    "./13.mp4",
+    "./14.mp4",
+    "./15.mp4",
+    "./16.mp4"
+  ],
+  "order": 4
+}

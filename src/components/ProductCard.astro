@@ -59,8 +59,11 @@ const cover = product.images[0]!;
       {formatPrice(product.priceRange.min)}
     </span>
   </div>
-  {product.images.length > 1 && (
-    <span class="card__count" aria-label={`${product.images.length} ảnh`}>
+  {product.media.length > 1 && (
+    <span
+      class="card__count"
+      aria-label={`${product.media.length} ${product.media.length > product.images.length ? 'ảnh & video' : 'ảnh'}`}
+    >
       <svg
         viewBox="0 0 24 24"
         width="14"
@@ -73,7 +76,7 @@ const cover = product.images[0]!;
         <rect x="3" y="5" width="14" height="14" rx="2" />
         <path d="M7 3h12a2 2 0 0 1 2 2v12" />
       </svg>
-      {product.images.length}
+      {product.media.length}
     </span>
   )}
 </a>

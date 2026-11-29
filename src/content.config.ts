@@ -6,13 +6,15 @@ import { z } from 'astro/zod';
  * Products — one folder per product:
  *
  *   src/content/products/<slug>/product.json
- *   src/content/products/<slug>/1.jpg, 2.jpg, …
+ *   src/content/products/<slug>/01.jpg, 02.jpg, … (and optional videos 10.mp4, …)
  *
  * The folder name is the product's slug (used in the share link `#p/<slug>`).
  * Everything is validated at build time: a missing field, a wrong type or a
  * missing photo file makes `npm run build` / `npm run dev` fail with a clear error.
  */
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Gallery entries with these extensions are videos (01.mp4 …), everything else is a photo. */
+export const VIDEO_PATTERN = /^\.\/[^/]+\.(mp4|webm|mov)$/i;
 
 const products = defineCollection({
   loader: glob({
@@ -48,6 +50,8 @@ const products = defineCollection({
       images: z
         .array(
           z.union([
+            // "./12.mp4" → a video, played in the popup gallery (never used as the cover)
+            z.string().regex(VIDEO_PATTERN),
             z.object({
               src: image(),
               price: z
@@ -60,7 +64,10 @@ const products = defineCollection({
             image(),
           ]),
         )
-        .min(1, 'at least one photo is required'),
+        .min(1, 'at least one photo is required')
+        .refine((list) => typeof list[0] !== 'string' || !VIDEO_PATTERN.test(list[0]), {
+          message: 'the first entry is the cover and must be a photo, not a video',
+        }),
       /** Lower number = shown first in the default sort. Products without it go last. */
       order: z.number().int().optional(),
       featured: z.boolean().default(false),
