@@ -29,21 +29,27 @@ It has "[Preview]" in the browser tab title and is hidden from Google (noindex +
 GitHub → **New repository** → owner `khoaiistudio`, name `khoaii-preview`, **Public**
 (free GitHub Pages needs public), no README. Leave it empty.
 
-### 2. Deploy key (lets develop's workflow push to the preview repo, and nothing else)
+### 2. Token (lets develop's workflow push to the preview repo, and nothing else)
 
-A key pair was generated for you (`id_ed25519` = private, `id_ed25519.pub` = public).
+The `khoaiistudio` org disables deploy keys, so the workflow uses a fine-grained token.
 
-- **Public half** → `khoaii-preview` → Settings → Deploy keys → **Add deploy key**
-  - Title: `khoaii.studio preview workflow`
-  - Key: contents of `id_ed25519.pub`
-  - ✅ **Allow write access**
-- **Private half** → `khoaii.studio` → Settings → Secrets and variables → Actions →
-  **New repository secret**
-  - Name: `PREVIEW_DEPLOY_KEY`
-  - Secret: the whole contents of `id_ed25519` (including the `-----BEGIN…` / `-----END…` lines)
+1. GitHub → your avatar → Settings → Developer settings → Personal access tokens →
+   **Fine-grained tokens** → **Generate new token**
+   (https://github.com/settings/personal-access-tokens/new)
+   - Token name: `khoaii-preview deploy`
+   - Expiration: 1 year (put a reminder in your calendar to renew it)
+   - Resource owner: **khoaiistudio**
+   - Repository access: **Only select repositories** → `khoaii-preview` (only this one!)
+   - Permissions → Repository permissions → **Contents: Read and write**
+     (Metadata: Read-only is added automatically). Nothing else.
+   - Generate, and copy the token (`github_pat_…`). It's shown only once.
+2. `khoaii.studio` → Settings → Secrets and variables → Actions → **New repository secret**
+   - Name: `PREVIEW_TOKEN`
+   - Secret: paste the token
 
-Then delete both key files from your computer. If the key ever leaks, delete the deploy
-key in `khoaii-preview` and make a new pair (`ssh-keygen -t ed25519 -N "" -f id_ed25519`).
+**Renewing:** when it expires the preview workflow fails at "Publish". Generate a new
+token the same way and update the `PREVIEW_TOKEN` secret. If it ever leaks, delete it on
+the Fine-grained tokens page; it can only touch `khoaii-preview`, never production.
 
 ### 3. Run the first preview
 
@@ -57,6 +63,9 @@ branch `gh-pages`, folder `/ (root)` → Save. Wait a minute, then open
 https://khoaiistudio.github.io/khoaii-preview/
 
 ### 5. Protect `develop` the same way as `main`
+
+Done: the `protect-main` ruleset targets both the default branch (`main`) and `develop`.
+For reference, how it was set up:
 
 `khoaii.studio` → Settings → **Rules → Rulesets** (or **Branches** for classic rules).
 

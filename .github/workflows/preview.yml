@@ -8,8 +8,8 @@
 #
 # One-time setup (see docs/preview-site.md):
 #   1. Create the public repo khoaiistudio/khoaii-preview.
-#   2. Add the deploy key's PUBLIC half there (Settings → Deploy keys, "Allow write access").
-#   3. Add the PRIVATE half here as the Actions secret PREVIEW_DEPLOY_KEY.
+#   2. Create a fine-grained token: only khoaii-preview, Contents: Read and write.
+#   3. Save it here as the Actions secret PREVIEW_TOKEN.
 #   4. In khoaii-preview: Settings → Pages → Deploy from a branch → gh-pages / (root).
 name: Deploy preview (develop)
 
@@ -57,23 +57,23 @@ jobs:
         run: |
           printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
 
-      - name: Check the deploy key is set up
-        id: key
+      - name: Check the preview token is set up
+        id: token
         env:
-          KEY: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+          TOKEN: ${{ secrets.PREVIEW_TOKEN }}
         run: |
-          if [ -z "$KEY" ]; then
-            echo "::warning::PREVIEW_DEPLOY_KEY secret is missing, so the site was built and tested but not published. See docs/preview-site.md."
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::PREVIEW_TOKEN secret is missing, so the site was built and tested but not published. See docs/preview-site.md."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish to khoaiistudio/khoaii-preview
-        if: steps.key.outputs.ready == 'true'
+        if: steps.token.outputs.ready == 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
-          deploy_key: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+          personal_token: ${{ secrets.PREVIEW_TOKEN }} # deploy keys are disabled by the org
           external_repository: khoaiistudio/khoaii-preview
           publish_branch: gh-pages
           publish_dir: ./dist
