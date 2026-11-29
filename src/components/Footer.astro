@@ -17,6 +17,10 @@ const year = new Date().getFullYear();
       densities={[1, 2]}
     />
     <p class="text-muted">{site.footer.note}</p>
+    <!-- shown only after a visitor sent the wandering cat home (see CatBuddy.astro) -->
+    <button class="footer__cat" type="button" data-cat-restore hidden>
+      🐾 Gọi bé mèo về chơi
+    </button>
     <p class="text-muted footer__copy">
       © {year} {site.name}
     </p>
@@ -40,6 +44,23 @@ const year = new Date().getFullYear();
   .footer__logo {
     width: 160px;
     height: 160px;
+  }
+  .footer__cat {
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .footer__cat[hidden] {
+    display: none;
+  }
+  .footer__cat:hover {
+    color: var(--color-accent-ink);
+    border-color: var(--color-accent);
   }
   .footer__copy {
     font-size: var(--text-xs);

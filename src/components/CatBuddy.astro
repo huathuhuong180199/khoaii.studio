@@ -1,0 +1,567 @@
+---
+/**
+ * Khoai (the peach mascot) and the little cat stroll along the bottom of every page.
+ * Artwork: src/assets/cat-buddy/01.webp … 30.webp — the 30 frames of the sticker sheet,
+ * background removed, all cropped to the same box so the duo never jumps between frames.
+ *
+ * What they do (frame numbers = the numbers on the sheet, see FRAMES below):
+ *  - walk: steps through the walking frames; mirrored automatically when going left
+ *  - rest: plays the next chapter of the sheet (01→30 in order: hello, shopping, a gift,
+ *    cuddles, a nap, waking up), with a short stroll between chapters
+ *  - tap: the next happy "!" frame, a hop and ♡ hearts
+ *
+ * Polite by design:
+ *  - only along the bottom edge; never stops on top of a link/button (walks away)
+ *  - hidden while a popup (<dialog>) is open
+ *  - ✕ (shown after a tap / on hover) sends them home; remembered per visitor (localStorage);
+ *    the footer's "Gọi bé mèo về" button brings them back
+ *  - prefers-reduced-motion: they stay still in the corner (frame 01)
+ */
+import type { ImageMetadata } from 'astro';
+
+const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/cat-buddy/*.{webp,png}', {
+  eager: true,
+});
+const scenes = Object.entries(modules)
+  .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+  .map(([, m]) => m.default);
+
+/** Which frames (1-based, as numbered on the sheet) are used for what. */
+const FRAMES = {
+  rest: [1],
+  walk: [3, 4, 5, 4],
+  happy: [2, 26, 28, 30],
+  /**
+   * The whole sheet, played as chapters in order (a short stroll between chapters),
+   * so every frame shows up in about a minute: frames, ms per frame.
+   */
+  stories: [
+    { frames: [1, 2], ms: 1500 }, // hello!
+    { frames: [6, 7, 8, 9, 10, 11, 12], ms: 1100 }, // going shopping
+    { frames: [13, 14, 15, 16, 17, 18], ms: 1200 }, // opening the gift: a kitten!
+    { frames: [19, 20, 21, 22, 23, 24], ms: 1300 }, // cuddles, hearts & humming
+    { frames: [25], ms: 6000 }, // a little nap (z z)
+    { frames: [26, 27, 28, 29, 30], ms: 1300 }, // waking up, cheerful again
+  ],
+};
+const first = scenes[0];
+---
+
+<div
+  class="catbuddy"
+  data-cat
+  data-frames={JSON.stringify(FRAMES)}
+  style={first ? `--ar: ${first.width / first.height}` : undefined}
+  hidden
+>
+  <button
+    class="catbuddy__pet"
+    type="button"
+    data-cat-pet
+    aria-label="Khoai và bé mèo – chạm để chào"
+  >
+    <span class="catbuddy__flip" data-cat-flip>
+      <span class="catbuddy__bob">
+        {scenes.map((img, i) => (
+          <img
+            class="catbuddy__scene"
+            src={img.src}
+            width={img.width}
+            height={img.height}
+            alt=""
+            decoding="async"
+            draggable="false"
+            data-cat-scene
+            data-on={i === 0 ? '' : undefined}
+          />
+        ))}
+      </span>
+    </span>
+  </button>
+  <button
+    class="catbuddy__close"
+    type="button"
+    data-cat-close
+    aria-label="Cho Khoai và bé mèo về nhà"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M7 7l10 10M17 7 7 17"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  const STORAGE_KEY = 'khoaii-cat-off';
+  const root = document.querySelector<HTMLDivElement>('[data-cat]');
+  const restoreBtn = document.querySelector<HTMLButtonElement>('[data-cat-restore]');
+
+  const store = {
+    get: () => {
+      try {
+        return localStorage.getItem(STORAGE_KEY) === '1';
+      } catch {
+        return false;
+      }
+    },
+    set: (off: boolean) => {
+      try {
+        if (off) localStorage.setItem(STORAGE_KEY, '1');
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* private mode: just don't remember */
+      }
+    },
+  };
+
+  type Story = { frames: number[]; ms: number; weight?: number };
+  type Frames = { rest: number[]; walk: number[]; happy: number[]; stories: Story[] };
+
+  if (root) {
+    const pet = root.querySelector<HTMLButtonElement>('[data-cat-pet]')!;
+    const flip = root.querySelector<HTMLSpanElement>('[data-cat-flip]')!;
+    const closeBtn = root.querySelector<HTMLButtonElement>('[data-cat-close]')!;
+    const scenes = [...root.querySelectorAll<HTMLImageElement>('[data-cat-scene]')];
+    const cfg = JSON.parse(root.dataset.frames ?? '{}') as Frames;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = matchMedia('(pointer: fine)').matches;
+
+    /** sheet number (1-based) → index of an existing frame */
+    const idx = (n: number) => Math.min(scenes.length, Math.max(1, n)) - 1;
+    const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)]!;
+
+    type Mode = 'walk' | 'sit' | 'happy' | 'away';
+    let mode: Mode = 'sit';
+    let x = 0;
+    let dir: 1 | -1 = -1;
+    let target = 0;
+    let until = 0; // when the current rest/happy ends (ms)
+    let last = 0;
+    let raf = 0;
+    let started = false;
+    let mouseX: number | null = null;
+    let mouseAt = 0;
+    let closeTimer = 0;
+    // frame playback (walk cycle or the current story)
+    let reel: number[] = [0];
+    let reelPos = 0;
+    let reelMs = 0;
+    let reelLoop = false;
+    let frameAt = 0;
+
+    const SPEED = 36; // px per second — a slow, cosy stroll
+    const WALK_FRAME_MS = 230;
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+    const width = () => root.offsetWidth || 100;
+    const maxX = () => Math.max(8, innerWidth - width() - 8);
+
+    function setMode(m: Mode) {
+      mode = m;
+      root!.dataset.mode = m;
+    }
+    function place() {
+      root!.style.transform = `translate3d(${x}px, 0, 0)`;
+      flip.classList.toggle('is-left', dir < 0);
+    }
+    function showFrame(i: number) {
+      scenes.forEach((img, k) => img.toggleAttribute('data-on', k === i));
+    }
+    /** Play frames (sheet numbers) at ms per frame; loop for the walk cycle. */
+    function play(frames: number[], ms: number, loop = false) {
+      reel = frames.map(idx);
+      reelPos = 0;
+      reelMs = ms;
+      reelLoop = loop;
+      frameAt = performance.now() + ms;
+      showFrame(reel[0]!);
+    }
+    function advanceFrame(now: number) {
+      if (now < frameAt || reel.length < 2) return;
+      if (reelPos >= reel.length - 1 && !reelLoop) return; // hold the last frame
+      reelPos = (reelPos + 1) % reel.length;
+      frameAt = now + reelMs;
+      showFrame(reel[reelPos]!);
+    }
+
+    /** true if a link/button/field sits under the duo at position px. */
+    function blocked(px: number) {
+      const h = root!.offsetHeight || 80;
+      const w = width();
+      const y = innerHeight - h / 2;
+      for (const fx of [0.2, 0.5, 0.8]) {
+        const hit = document.elementsFromPoint(px + w * fx, y).find((el) => !root!.contains(el));
+        if (hit?.closest('a, button, input, select, textarea, label, [role="button"]')) return true;
+      }
+      return false;
+    }
+
+    function freeSpot(prefer?: number) {
+      const tries = prefer === undefined ? [] : [prefer];
+      for (let i = 0; i < 8; i++) tries.push(rand(8, maxX()));
+      return tries.find((t) => !blocked(t)) ?? (x < innerWidth / 2 ? maxX() : 8);
+    }
+
+    function walkTo(t: number) {
+      target = Math.max(8, Math.min(maxX(), t));
+      if (Math.abs(target - x) < 4) return rest(rand(2500, 5000));
+      dir = target > x ? 1 : -1;
+      if (mode !== 'walk') play(cfg.walk, WALK_FRAME_MS, true);
+      setMode('walk');
+    }
+    /** A short pause on one calm frame. */
+    function rest(ms: number) {
+      setMode('sit');
+      play([pick(cfg.rest)], ms);
+      until = performance.now() + ms;
+    }
+    /** The next chapter of the sheet (in order), then a moment holding its last frame. */
+    let chapter = 0;
+    function story() {
+      const st = cfg.stories[chapter % cfg.stories.length]!;
+      chapter++;
+      setMode('sit');
+      play(st.frames, st.ms);
+      until = performance.now() + st.frames.length * st.ms + rand(600, 1200);
+    }
+    /** A short stroll (not across the whole screen) so chapters keep coming. */
+    function stroll() {
+      const step = rand(90, 240) * (Math.random() < 0.5 ? -1 : 1);
+      let t = x + step;
+      if (t < 8 || t > maxX()) t = x - step;
+      walkTo(blocked(t) ? freeSpot() : t);
+    }
+
+    let justWalked = false;
+    function next() {
+      if (reduce) return rest(60_000);
+      if (blocked(x)) return walkTo(freeSpot());
+      if (justWalked) {
+        justWalked = false;
+        return story();
+      }
+      justWalked = true;
+      const mouseFresh = finePointer && mouseX !== null && performance.now() - mouseAt < 4000;
+      if (mouseFresh && Math.random() < 0.3) return walkTo(freeSpot(mouseX! - width() / 2));
+      stroll();
+    }
+
+    function tick(now: number) {
+      const dt = Math.min(0.1, (now - (last || now)) / 1000);
+      last = now;
+      if (mode !== 'away' && !reduce) advanceFrame(now);
+      if (mode === 'walk') {
+        x += dir * SPEED * dt;
+        if ((dir > 0 && x >= target) || (dir < 0 && x <= target)) {
+          x = target;
+          justWalked = false;
+          story();
+        }
+        place();
+      } else if (mode !== 'away' && now >= until) {
+        next();
+        place();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function start(fromEdge: boolean) {
+      root!.hidden = false;
+      if (restoreBtn) restoreBtn.hidden = true;
+      setMode('sit');
+      if (reduce) {
+        x = maxX();
+        dir = -1;
+        showFrame(0);
+        until = performance.now() + 60_000;
+      } else if (fromEdge) {
+        // stroll in from the right edge
+        x = innerWidth + 10;
+        dir = -1;
+        walkTo(freeSpot(innerWidth * 0.65));
+      } else {
+        x = freeSpot(maxX());
+        rest(1500);
+      }
+      place();
+      if (!started) {
+        started = true;
+        last = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
+    function sendHome() {
+      clearTimeout(closeTimer);
+      root!.classList.remove('show-close');
+      store.set(true);
+      setMode('away');
+      root!.classList.add('is-leaving');
+      setTimeout(() => {
+        root!.hidden = true;
+        root!.classList.remove('is-leaving');
+        cancelAnimationFrame(raf);
+        started = false;
+        if (restoreBtn) restoreBtn.hidden = false;
+      }, 500);
+    }
+
+    function heart() {
+      const h = document.createElement('span');
+      h.className = 'catbuddy__heart';
+      h.textContent = '♡';
+      h.style.setProperty('--dx', `${rand(-16, 16)}px`);
+      h.style.left = `${rand(30, 75)}%`;
+      root!.append(h);
+      setTimeout(() => h.remove(), 1400);
+    }
+
+    // tap / click: the next happy "!" frame, hop, hearts, offer ✕
+    let taps = 0;
+    pet.addEventListener('click', () => {
+      if (mode === 'away') return;
+      setMode('happy');
+      play([cfg.happy[taps++ % cfg.happy.length]!], 2000);
+      until = performance.now() + 2000;
+      heart();
+      setTimeout(heart, 250);
+      setTimeout(heart, 550);
+      root.classList.add('show-close');
+      clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => root.classList.remove('show-close'), 4500);
+    });
+    closeBtn.addEventListener('click', sendHome);
+    restoreBtn?.addEventListener('click', () => {
+      store.set(false);
+      start(true);
+    });
+
+    // desktop: they notice where the mouse is
+    if (finePointer) {
+      addEventListener(
+        'pointermove',
+        (e) => {
+          mouseX = e.clientX;
+          mouseAt = performance.now();
+        },
+        { passive: true },
+      );
+    }
+
+    // content scrolled under the resting duo → if it's now on a button, move along
+    let scrollTimer = 0;
+    addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          if (mode === 'sit' && blocked(x)) walkTo(freeSpot());
+        }, 250);
+      },
+      { passive: true },
+    );
+    addEventListener('resize', () => {
+      x = Math.min(x, maxX());
+      if (mode === 'walk') target = Math.min(target, maxX());
+      place();
+    });
+
+    if (store.get()) {
+      if (restoreBtn) restoreBtn.hidden = false;
+    } else {
+      setTimeout(() => start(true), 1200);
+    }
+  }
+</script>
+
+<style>
+  .catbuddy {
+    --cb-h: 104px; /* height of the duo; width follows the frames' shape */
+    position: fixed;
+    left: 0;
+    bottom: max(2px, env(safe-area-inset-bottom));
+    z-index: 20;
+    height: var(--cb-h);
+    width: calc(var(--cb-h) * var(--ar, 1.15));
+    will-change: transform;
+    transition: opacity 400ms var(--ease);
+    pointer-events: none; /* only the duo itself is clickable */
+  }
+  @media (max-width: 640px) {
+    .catbuddy {
+      --cb-h: 80px;
+    }
+  }
+  .catbuddy[hidden] {
+    display: none;
+  }
+  /* step aside while a product popup / viewer is open */
+  :global(html:has(dialog[open])) .catbuddy {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .catbuddy.is-leaving {
+    opacity: 0;
+  }
+
+  .catbuddy__pet {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: var(--radius-lg);
+  }
+  .catbuddy__pet:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .catbuddy__flip,
+  .catbuddy__bob {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+  }
+  .catbuddy__flip.is-left {
+    transform: scaleX(-1);
+  }
+
+  /* all frames stacked; the active one shows */
+  .catbuddy__scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0;
+    transition: opacity 280ms var(--ease);
+    user-select: none;
+    pointer-events: none;
+  }
+  .catbuddy__scene[data-on] {
+    opacity: 1;
+  }
+  /* walk cycle: crisp frame swaps, no cross-fade */
+  [data-mode='walk'] .catbuddy__scene {
+    transition: none;
+  }
+
+  /* walking: a little bouncy step */
+  [data-mode='walk'] .catbuddy__bob {
+    animation: cb-bob 0.23s ease-in-out infinite alternate;
+  }
+  /* resting: slow, soft breathing */
+  [data-mode='sit'] .catbuddy__bob {
+    animation: cb-breathe 3.2s ease-in-out infinite;
+  }
+  /* tapped: happy hop */
+  [data-mode='happy'] .catbuddy__bob {
+    animation: cb-hop 0.45s ease-out 3;
+  }
+
+  :global(.catbuddy__heart) {
+    position: absolute;
+    bottom: 75%;
+    color: var(--color-accent);
+    font-size: 20px;
+    line-height: 1;
+    pointer-events: none;
+    animation: cb-heart 1.4s ease-out forwards;
+  }
+
+  .catbuddy__close {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-muted);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: auto;
+    transition:
+      opacity var(--duration) var(--ease),
+      visibility var(--duration);
+  }
+  .catbuddy__close svg {
+    width: 12px;
+    height: 12px;
+  }
+  .catbuddy.show-close .catbuddy__close,
+  .catbuddy:hover .catbuddy__close,
+  .catbuddy:focus-within .catbuddy__close {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @keyframes cb-bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-2px);
+    }
+  }
+  @keyframes cb-breathe {
+    0%,
+    100% {
+      transform: scale(1, 1);
+    }
+    50% {
+      transform: scale(1.015, 0.985);
+    }
+  }
+  @keyframes cb-hop {
+    0%,
+    100% {
+      transform: translateY(0) scale(1, 1);
+    }
+    30% {
+      transform: translateY(-10px) scale(0.98, 1.03);
+    }
+    70% {
+      transform: translateY(0) scale(1.03, 0.97);
+    }
+  }
+  @keyframes cb-heart {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 0) scale(0.6);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx, 0px)), -46px) scale(1.15);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-mode] .catbuddy__bob {
+      animation: none !important;
+    }
+    .catbuddy__scene {
+      transition: none;
+    }
+  }
+</style>

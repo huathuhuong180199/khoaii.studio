@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import CatBuddy from '@/components/CatBuddy.astro';
 import { withBase } from '@/lib/url';
 import { site } from '@/site.config';
 
@@ -36,8 +37,10 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <script is:inline define:vars={{ noel: site.noel }}>
       (function () {
         var d = new Date();
-        var today = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        var on = noel.mode === 'on' || (noel.mode === 'auto' && today >= noel.from && today <= noel.to);
+        var today =
+          String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        var on =
+          noel.mode === 'on' || (noel.mode === 'auto' && today >= noel.from && today <= noel.to);
         if (on) document.documentElement.setAttribute('data-noel', '');
       })();
     </script>
@@ -57,6 +60,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
       Bỏ qua đến nội dung chính
     </a>
     <slot />
+    <CatBuddy />
   </body>
 </html>
 
