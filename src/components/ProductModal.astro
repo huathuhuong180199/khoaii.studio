@@ -89,48 +89,68 @@ const BULBS = 12;
         <p class="pm__variant" data-pm-variant hidden></p>
       </div>
       <p class="pm__desc" data-pm-desc></p>
-      <a
-        class="btn btn--primary pm__contact"
-        href={site.contact.url}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <svg
-          class="pm__contact-icon"
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+      <div class="pm__actions">
+        <a
+          class="btn btn--primary pm__contact"
+          href={site.contact.url}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-          <circle cx="12" cy="12" r="4"></circle>
-          <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle>
-        </svg>
-        {site.contact.label}
-        <span class="pm__contact-heart" aria-hidden="true">
-          ♡
-          <svg class="pm__santa-hat" viewBox="0 0 20 16" focusable="false">
-            <path
-              class="pm__santa-hat-body"
-              d="M3 12Q5 3 13 2Q18 2.5 17.5 8L15.5 6.5Q11.5 6 11 12Z"
-            ></path>
-            <rect
-              class="pm__santa-hat-trim"
-              x="1.5"
-              y="10.5"
-              width="13"
-              height="4.5"
-              rx="2.25"
-            ></rect>
-            <circle class="pm__santa-hat-trim" cx="17.5" cy="9" r="2.3"></circle>
+          <svg
+            class="pm__contact-icon"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle>
           </svg>
-        </span>
-      </a>
+          {site.contact.label}
+          <span class="pm__contact-heart" aria-hidden="true">
+            ♡
+            <svg class="pm__santa-hat" viewBox="0 0 20 16" focusable="false">
+              <path
+                class="pm__santa-hat-body"
+                d="M3 12Q5 3 13 2Q18 2.5 17.5 8L15.5 6.5Q11.5 6 11 12Z"
+              ></path>
+              <rect
+                class="pm__santa-hat-trim"
+                x="1.5"
+                y="10.5"
+                width="13"
+                height="4.5"
+                rx="2.25"
+              ></rect>
+              <circle class="pm__santa-hat-trim" cx="17.5" cy="9" r="2.3"></circle>
+            </svg>
+          </span>
+        </a>
+        <button class="btn btn--ghost pm__share" type="button" data-pm-share>
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path>
+            <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>
+          </svg>
+          <span data-pm-share-label>Chia sẻ</span>
+        </button>
+        <span class="visually-hidden" data-pm-share-status role="status"></span>
+      </div>
       <a class="pm__guide" href={withBase('/cach-dat-san-pham/')} data-guide-open>
         Cách đặt sản phẩm?
       </a>
@@ -194,10 +214,29 @@ const BULBS = 12;
     /** true when the popup was opened by an in-page click (a history entry exists to go back to). */
     let openedByNav = false;
 
-    const slugFromHash = () =>
-      location.hash.startsWith(HASH_PREFIX)
-        ? decodeURIComponent(location.hash.slice(HASH_PREFIX.length))
-        : null;
+    /** "#p/<slug>" or "#p/<slug>/<photo id>" → { slug, photo } */
+    function parseHash(): { slug: string; photo: string | null } | null {
+      if (!location.hash.startsWith(HASH_PREFIX)) return null;
+      const [slug, photo] = location.hash.slice(HASH_PREFIX.length).split('/');
+      if (!slug) return null;
+      return { slug: decodeURIComponent(slug), photo: photo ? decodeURIComponent(photo) : null };
+    }
+    const slugFromHash = () => parseHash()?.slug ?? null;
+
+    /** Photo id from the link → index. "17" also matches "017"; unknown ids fall back to photo 1. */
+    function indexOfPhoto(p: ClientProduct, photo: string | null): number {
+      if (!photo) return 0;
+      const norm = (s: string) => s.replace(/^0+(?=.)/, '').toLowerCase();
+      const i = p.images.findIndex((img) => norm(img.id) === norm(photo));
+      return i < 0 ? 0 : i;
+    }
+
+    /** "#p/<slug>" for the cover, "#p/<slug>/<id>" for any other photo. */
+    function hashFor(p: ClientProduct, i: number): string {
+      const base = `${HASH_PREFIX}${encodeURIComponent(p.slug)}`;
+      const id = p.images[i]!.id.replace(/^0+(?=.)/, ''); // "05" → "5" (matching ignores zeros)
+      return i === 0 ? base : `${base}/${encodeURIComponent(id)}`;
+    }
 
     // ---------- rendering (DOM APIs + textContent only: product text is never parsed as HTML) ----------
     function render(p: ClientProduct) {
@@ -297,6 +336,15 @@ const BULBS = 12;
       variantEl.textContent = photo.label ?? '';
       variantEl.hidden = !photo.label;
 
+      // keep the address bar on this photo, so copying/sharing the link opens it directly
+      // (replaceState: swiping doesn't add history entries, Back still closes the popup)
+      if (dialog!.open && slugFromHash() === current.slug) {
+        const hash = hashFor(current, i);
+        if (location.hash !== hash) {
+          history.replaceState(history.state, '', location.pathname + location.search + hash);
+        }
+      }
+
       syncVideos();
 
       prevBtn.disabled = i === 0;
@@ -353,13 +401,23 @@ const BULBS = 12;
     });
 
     // ---------- open / close ----------
-    function open(slug: string, byNav: boolean) {
+    function open(slug: string, photo: string | null, byNav: boolean) {
       const p = products.get(slug);
       if (!p) return false;
+      const start = indexOfPhoto(p, photo);
+      if (dialog!.open && current === p) {
+        goTo(start); // same product, other photo (e.g. link edited by hand)
+        return true;
+      }
       current = p;
       openedByNav = byNav;
       render(p);
       if (!dialog!.open) dialog!.showModal();
+      // jump (no animation) to the linked photo — needs the dialog open to know the width
+      const linked = track.children[start]?.querySelector('img');
+      if (linked) linked.loading = 'eager'; // don't wait for lazy-loading to notice it
+      track.scrollLeft = start * track.clientWidth;
+      setIndex(start);
       syncVideos(); // first slide may be a video once the dialog is open
       return true;
     }
@@ -383,19 +441,81 @@ const BULBS = 12;
 
     // Card clicks change the hash; back/forward too.
     window.addEventListener('hashchange', () => {
-      const slug = slugFromHash();
-      if (slug) open(slug, true);
+      const link = parseHash();
+      if (link) open(link.slug, link.photo, true);
       else if (dialog.open) {
         openedByNav = false; // URL already changed; don't navigate again
         dialog.close();
       }
     });
 
-    // Shared link: open directly on load.
-    const initial = slugFromHash();
-    if (initial && !open(initial, false)) {
+    // Shared link: open directly on load (on the linked photo, if any).
+    const initial = parseHash();
+    if (initial && !open(initial.slug, initial.photo, false)) {
       history.replaceState(null, '', location.pathname + location.search); // unknown product
     }
+
+    // ---------- "Chia sẻ": phone share sheet, or copy the link ----------
+    const shareBtn = $<HTMLButtonElement>('[data-pm-share]');
+    const shareLabel = $<HTMLSpanElement>('[data-pm-share-label]');
+    const shareStatus = $<HTMLSpanElement>('[data-pm-share-status]');
+    const SHARE_TEXT = shareLabel.textContent ?? '';
+    let shareTimer = 0;
+
+    function flashShare(text: string) {
+      shareLabel.textContent = text;
+      shareStatus.textContent = text; // announced by screen readers
+      shareBtn.classList.add('pm__share--done');
+      clearTimeout(shareTimer);
+      shareTimer = window.setTimeout(() => {
+        shareLabel.textContent = SHARE_TEXT;
+        shareStatus.textContent = '';
+        shareBtn.classList.remove('pm__share--done');
+      }, 2200);
+    }
+
+    async function copyText(text: string): Promise<boolean> {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // older browsers / insecure context: hidden textarea + execCommand
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        dialog!.append(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        ta.remove();
+        return ok;
+      }
+    }
+
+    shareBtn.addEventListener('click', async () => {
+      if (!current) return;
+      const url = location.origin + location.pathname + location.search + hashFor(current, index);
+      // phones: native share sheet (Messenger, Zalo, IG…); computers: just copy the link
+      const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+      if (touch && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: current.name,
+            text: `${current.name} – Khoaii.studio`,
+            url,
+          });
+          return;
+        } catch (err) {
+          if ((err as DOMException)?.name === 'AbortError') return; // closed the share sheet
+        }
+      }
+      flashShare((await copyText(url)) ? 'Đã copy link ✓' : 'Không copy được 😢');
+    });
   }
 
   // "Cách đặt sản phẩm?": open the guide on top instead of leaving the page
@@ -697,10 +817,26 @@ const BULBS = 12;
     white-space: pre-line; /* keep line breaks from product.json */
   }
 
+  /* contact + share side by side (wrap on very narrow screens) */
+  .pm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
   /* cute contact button: soft shadow, little heart that bounces on hover */
   .pm__contact {
-    margin-top: var(--space-2);
     box-shadow: var(--shadow);
+  }
+
+  .pm__share svg {
+    flex: none;
+  }
+  .pm__share--done {
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
   }
   .pm__guide {
     font-size: var(--text-sm);
