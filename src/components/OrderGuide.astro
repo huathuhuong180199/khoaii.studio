@@ -1,0 +1,88 @@
+---
+/**
+ * "Cách đặt sản phẩm" guide: the illustrated image + an Instagram button.
+ * Used on the /cach-dat-san-pham/ page and in the popup opened from a product.
+ * To update the guide: replace src/assets/order-guide/cach-dat-san-pham.webp
+ * (and, if the wording changed, the STEPS text below — it is read by Google and screen readers).
+ */
+import { getImage, Image } from 'astro:assets';
+import guide from '@/assets/order-guide/cach-dat-san-pham.webp';
+import { site } from '@/site.config';
+
+interface Props {
+  /** Load the image right away (page) or lazily (popup). */
+  eager?: boolean;
+}
+const { eager = false } = Astro.props;
+
+/** Same text as in the image. */
+const STEPS = [
+  'Cậu chọn mẫu bằng cách chụp ảnh màn hình và gửi qua IG giúp Khoai nha.',
+  'Nếu muốn thay đổi gì cậu cứ nhắn Khoai ha.',
+  'Bên Khoai đặt hàng sẽ cọc 50k và trước ngày Khoai đi đơn thì Khoai nhắn lại cậu, cậu ck nốt giúp Khoai tiền hàng. Phí ship sẽ gửi cho shipper (để shipper giao cẩn thận, không delay, hoàn hàng vô cớ).',
+  'Tùy sản phẩm sẽ có sẵn hay không, nếu sản phẩm sẵn Khoai sẽ đi đơn ngay, còn không thì Khoai sẽ báo thời gian cụ thể sau ha.',
+];
+
+// full-size version: tap the image to open it (pinch to zoom, save, share)
+const full = await getImage({ src: guide, width: guide.width, format: 'webp' });
+---
+
+<div class="og">
+  <a class="og__shot" href={full.src} target="_blank" rel="noopener" title="Mở ảnh lớn">
+    <Image
+      src={guide}
+      alt="Hướng dẫn cách đặt sản phẩm của Khoaii.studio (4 bước)"
+      widths={[480, 720, 960, guide.width]}
+      sizes="(min-width: 700px) 640px, calc(100vw - 32px)"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  </a>
+
+  <ol class="visually-hidden">
+    {STEPS.map((s) => (
+      <li>{s}</li>
+    ))}
+  </ol>
+
+  <p class="og__hint">Chạm vào ảnh để xem lớn hơn</p>
+
+  <div class="og__actions">
+    <a class="btn btn--primary" href={site.contact.url} target="_blank" rel="noopener noreferrer">
+      Nhắn Khoai qua Instagram ♡
+    </a>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .og {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+  }
+  .og__shot {
+    display: block;
+    width: min(640px, 100%);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: zoom-in;
+  }
+  .og__shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .og__hint {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .og__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+</style>

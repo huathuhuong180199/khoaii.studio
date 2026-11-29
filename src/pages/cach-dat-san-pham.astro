@@ -1,0 +1,44 @@
+---
+/**
+ * "Cách đặt sản phẩm" — how to order. Shows the illustrated guide (components/OrderGuide.astro).
+ * Shareable link: /cach-dat-san-pham/ (IG bio, DMs).
+ */
+import { getImage } from 'astro:assets';
+import guide from '@/assets/order-guide/cach-dat-san-pham.webp';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import OrderGuide from '@/components/OrderGuide.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/url';
+import { site } from '@/site.config';
+
+const ogImage = (await getImage({ src: guide, width: 1200, format: 'jpg' })).src;
+---
+
+<BaseLayout
+  title="Cách đặt sản phẩm"
+  description={`Cách đặt móc khóa thú bông handmade ở ${site.name}: chụp mẫu gửi qua IG, cọc 50k, Khoai nhắn lại trước ngày đi đơn.`}
+  ogImage={ogImage}
+>
+  <Header current="guide" />
+  <main id="main" class="container guide">
+    <h1 class="visually-hidden">Cách đặt sản phẩm</h1>
+    <OrderGuide eager>
+      <a class="btn btn--ghost" href={withBase('/#san-pham')}>
+        Xem sản phẩm
+      </a>
+    </OrderGuide>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .guide {
+    padding-block: var(--space-6) var(--space-8);
+  }
+  @media (max-width: 640px) {
+    .guide {
+      padding-block: var(--space-4) var(--space-7);
+    }
+  }
+</style>

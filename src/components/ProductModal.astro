@@ -6,6 +6,8 @@
  * URL:  opens for "#p/<slug>" — product cards link there, so links are shareable
  *       and the phone's back button closes the popup.
  */
+import OrderGuide from '@/components/OrderGuide.astro';
+import { withBase } from '@/lib/url';
 import { site } from '@/site.config';
 
 /** Christmas fairy lights along the top of the popup (shown only when <html data-noel>). */
@@ -29,7 +31,9 @@ const BULBS = 12;
   </div>
 
   <div class="pm__lights" aria-hidden="true">
-    {Array.from({ length: BULBS }, () => <span class="pm__bulb"></span>)}
+    {Array.from({ length: BULBS }, () => (
+      <span class="pm__bulb"></span>
+    ))}
   </div>
 
   <div class="pm__layout">
@@ -108,15 +112,60 @@ const BULBS = 12;
           <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle>
         </svg>
         {site.contact.label}
-        <span class="pm__contact-heart" aria-hidden="true"
-          >♡<svg class="pm__santa-hat" viewBox="0 0 20 16" focusable="false">
-            <path class="pm__santa-hat-body" d="M3 12Q5 3 13 2Q18 2.5 17.5 8L15.5 6.5Q11.5 6 11 12Z"></path>
-            <rect class="pm__santa-hat-trim" x="1.5" y="10.5" width="13" height="4.5" rx="2.25"></rect>
+        <span class="pm__contact-heart" aria-hidden="true">
+          ♡
+          <svg class="pm__santa-hat" viewBox="0 0 20 16" focusable="false">
+            <path
+              class="pm__santa-hat-body"
+              d="M3 12Q5 3 13 2Q18 2.5 17.5 8L15.5 6.5Q11.5 6 11 12Z"
+            ></path>
+            <rect
+              class="pm__santa-hat-trim"
+              x="1.5"
+              y="10.5"
+              width="13"
+              height="4.5"
+              rx="2.25"
+            ></rect>
             <circle class="pm__santa-hat-trim" cx="17.5" cy="9" r="2.3"></circle>
-          </svg></span
-        >
+          </svg>
+        </span>
+      </a>
+      <a class="pm__guide" href={withBase('/cach-dat-san-pham/')} data-guide-open>
+        Cách đặt sản phẩm?
       </a>
     </div>
+  </div>
+</dialog>
+
+<!-- "Cách đặt sản phẩm?" opens on top of the product; closing it returns to the same product -->
+<dialog class="modal ogd" id="order-guide" aria-label="Cách đặt sản phẩm">
+  <div class="modal__bar">
+    <button
+      class="icon-btn modal__close"
+      type="button"
+      aria-label="Đóng"
+      data-guide-close
+      autofocus
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="ogd__body">
+    <OrderGuide>
+      <button class="btn btn--ghost" type="button" data-guide-close>
+        Quay lại sản phẩm
+      </button>
+    </OrderGuide>
   </div>
 </dialog>
 
@@ -346,6 +395,25 @@ const BULBS = 12;
     const initial = slugFromHash();
     if (initial && !open(initial, false)) {
       history.replaceState(null, '', location.pathname + location.search); // unknown product
+    }
+  }
+
+  // "Cách đặt sản phẩm?": open the guide on top instead of leaving the page
+  {
+    const guide = document.querySelector<HTMLDialogElement>('#order-guide');
+    if (guide) {
+      document.querySelectorAll<HTMLAnchorElement>('[data-guide-open]').forEach((a) =>
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          guide.showModal();
+        }),
+      );
+      guide
+        .querySelectorAll('[data-guide-close]')
+        .forEach((b) => b.addEventListener('click', () => guide.close()));
+      guide.addEventListener('click', (e) => {
+        if (e.target === guide) guide.close();
+      });
     }
   }
 </script>
@@ -634,6 +702,32 @@ const BULBS = 12;
     margin-top: var(--space-2);
     box-shadow: var(--shadow);
   }
+  .pm__guide {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .pm__guide:hover {
+    color: var(--color-accent-ink);
+  }
+
+  /* how-to-order popup */
+  .ogd {
+    width: min(720px, calc(100% - 2 * var(--space-4)));
+  }
+  .ogd__body {
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
+  @media (max-width: 640px) {
+    .ogd {
+      width: 100%;
+    }
+    .ogd__body {
+      padding: var(--space-7) var(--space-3) var(--space-5);
+    }
+  }
+
   /* Christmas: tiny Santa hat on the heart (only when <html data-noel>) */
   .pm__santa-hat {
     display: none;

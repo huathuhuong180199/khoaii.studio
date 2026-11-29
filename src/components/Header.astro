@@ -6,7 +6,7 @@ import { site } from '@/site.config';
 
 interface Props {
   /** Highlights the matching nav link. */
-  current?: 'products' | 'feedback';
+  current?: 'products' | 'feedback' | 'guide';
 }
 const { current = 'products' } = Astro.props;
 ---
@@ -35,6 +35,13 @@ const { current = 'products' } = Astro.props;
         aria-current={current === 'feedback' ? 'page' : undefined}
       >
         Feedback
+      </a>
+      <a
+        class="header__link"
+        href={withBase('/cach-dat-san-pham/')}
+        aria-current={current === 'guide' ? 'page' : undefined}
+      >
+        Cách đặt<span class="header__long"> sản phẩm</span>
       </a>
     </nav>
   </div>
@@ -90,8 +97,17 @@ const { current = 'products' } = Astro.props;
   .header__link:hover {
     background: var(--color-surface);
   }
-  /* small phones: brand + two links must fit in one row */
+  /* phones: shorter label, so brand + three links fit in one row */
+  @media (max-width: 560px) {
+    .header__long {
+      display: none;
+    }
+  }
+  /* small phones: tighter spacing; the logo alone stands for the brand name */
   @media (max-width: 420px) {
+    .header__name {
+      display: none;
+    }
     .header__inner {
       gap: var(--space-2);
     }
