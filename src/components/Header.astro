@@ -3,6 +3,12 @@ import { Image } from 'astro:assets';
 import logoMark from '@/assets/brand/logo-mark.png';
 import { withBase } from '@/lib/url';
 import { site } from '@/site.config';
+
+interface Props {
+  /** Highlights the matching nav link. */
+  current?: 'products' | 'feedback';
+}
+const { current = 'products' } = Astro.props;
 ---
 
 <header class="header">
@@ -19,9 +25,16 @@ import { site } from '@/site.config';
       />
       <span class="header__name">{site.name}</span>
     </a>
-    <nav aria-label="Chính">
-      <a class="header__link" href="#san-pham">
+    <nav class="header__nav" aria-label="Chính">
+      <a class="header__link" href={current === 'products' ? '#san-pham' : withBase('/#san-pham')}>
         Sản phẩm
+      </a>
+      <a
+        class="header__link"
+        href={withBase('/feedback/')}
+        aria-current={current === 'feedback' ? 'page' : undefined}
+      >
+        Feedback
       </a>
     </nav>
   </div>
@@ -69,7 +82,32 @@ import { site } from '@/site.config';
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-pill);
   }
+  .header__nav {
+    display: flex;
+    gap: var(--space-1);
+    white-space: nowrap;
+  }
   .header__link:hover {
     background: var(--color-surface);
+  }
+  /* small phones: brand + two links must fit in one row */
+  @media (max-width: 420px) {
+    .header__inner {
+      gap: var(--space-2);
+    }
+    .header__mark {
+      width: 36px;
+      height: 36px;
+    }
+    .header__name {
+      font-size: var(--text-base);
+    }
+    .header__link {
+      padding-inline: var(--space-2);
+    }
+  }
+  .header__link[aria-current='page'] {
+    background: var(--color-surface);
+    color: var(--color-accent-ink);
   }
 </style>

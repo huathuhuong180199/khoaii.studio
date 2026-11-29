@@ -41,6 +41,6 @@ export const site = {
   },
 
   footer: {
-    note: 'Sản phẩm thủ công · Làm tại Việt Nam',
+    note: '',
   },
 } as const;
