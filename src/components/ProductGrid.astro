@@ -47,6 +47,11 @@ const { products } = Astro.props;
     scroll-margin-top: 72px; /* sticky header height */
     padding-top: var(--space-6);
   }
+  @media (max-width: 520px) {
+    .catalog {
+      scroll-margin-top: 96px; /* two-row header on phones */
+    }
+  }
   .catalog__head {
     display: flex;
     align-items: baseline;

@@ -103,31 +103,35 @@ const { current = 'products' } = Astro.props;
       display: none;
     }
   }
-  /* phones (incl. large ones up to 520px): the logo alone stands for the brand name,
-     tighter spacing — brand name + three links don't fit in one row here */
+  /* phones (≤ 520px): two short rows — logo + shop name on top, the links centred below
+     (logo, name and three links don't fit in one row on a phone) */
   @media (max-width: 520px) {
-    .header__name {
-      display: none;
-    }
     .header__inner {
-      gap: var(--space-2);
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      min-height: 0;
+      padding-block: var(--space-2) 6px;
     }
     .header__mark {
       width: 36px;
       height: 36px;
     }
+    .header__nav {
+      gap: 2px;
+    }
     .header__link {
-      padding-inline: var(--space-2);
+      padding: 6px var(--space-2);
+    }
+    /* the full "Cách đặt sản phẩm" fits on its own row… */
+    .header__long {
+      display: inline;
     }
   }
-  /* very small phones (≤ 360px): squeeze the links a little more */
-  @media (max-width: 360px) {
-    .header__nav {
-      gap: 0;
-    }
-    .header__link {
-      padding-inline: 6px;
-      font-size: 0.8125rem;
+  /* …except on small phones */
+  @media (max-width: 359px) {
+    .header__long {
+      display: none;
     }
   }
   .header__link[aria-current='page'] {
