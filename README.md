@@ -123,7 +123,7 @@ with an object holding its own `price` and, optionally, a `label`:
 
 ## Publishing (GitHub Pages)
 
-Live site: **https://huathuhuong180199.github.io/khoaii.studio/**
+Live site: **https://khoaiistudio.github.io/khoaii.studio/**
 
 Every push to `main` rebuilds and republishes the site automatically
 (`.github/workflows/deploy.yml`: install → tests → build → deploy, about 2 minutes).

@@ -179,6 +179,10 @@ See full spec in [03-dev-feedback-tool.md](03-dev-feedback-tool.md).
 
 ## Epic 8 – Deployment (0.5 d)
 
+> Update 2026-11-29: repo transferred to the `khoaiistudio` organization →
+> **live at https://khoaiistudio.github.io/khoaii.studio/**. The old
+> huathuhuong180199.github.io/khoaii.studio/ address no longer works (GitHub does not redirect Pages).
+
 > Status 2026-11-28: **live at https://huathuhuong180199.github.io/khoaii.studio/** (GitHub Pages).
 > Repo `huathuhuong180199/khoaii.studio` made public (free Pages needs a public repo); 0 collaborators;
 > ruleset `protect-main` (Active, default branch: restrict deletions + block force pushes, no bypass).

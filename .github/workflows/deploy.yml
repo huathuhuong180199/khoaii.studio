@@ -1,6 +1,6 @@
 # Build the Astro site and publish it to GitHub Pages on every push to main.
 # One-time setup: GitHub repo → Settings → Pages → "Build and deployment" → Source: GitHub Actions.
-# Live URL: https://huathuhuong180199.github.io/khoaii.studio/
+# Live URL: https://khoaiistudio.github.io/khoaii.studio/
 name: Deploy to GitHub Pages
 
 on:
@@ -22,7 +22,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      SITE_URL: https://huathuhuong180199.github.io
+      SITE_URL: https://khoaiistudio.github.io
       BASE_PATH: /khoaii.studio
     steps:
       - uses: actions/checkout@v4

@@ -4,11 +4,11 @@ import feedbackToolbar from './src/dev/feedback/integration.mjs';
 
 /**
  * Where the site is published. The GitHub Pages workflow (.github/workflows/deploy.yml) sets:
- *   SITE_URL=https://huathuhuong180199.github.io   BASE_PATH=/khoaii.studio
+ *   SITE_URL=https://khoaiistudio.github.io   BASE_PATH=/khoaii.studio
  * Locally both are unset → http://localhost:4321/ as usual.
  * With a custom domain later (e.g. https://khoaii.studio): SITE_URL=that domain, BASE_PATH=/.
  */
-const site = process.env.SITE_URL || 'https://huathuhuong180199.github.io';
+const site = process.env.SITE_URL || 'https://khoaiistudio.github.io';
 const base = process.env.BASE_PATH || '/';
 
 // https://docs.astro.build/en/reference/configuration-reference/
