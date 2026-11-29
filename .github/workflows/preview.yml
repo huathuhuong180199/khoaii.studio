@@ -1,0 +1,81 @@
+# Build the develop branch and publish it to the PREVIEW site, so changes can be
+# checked before they reach production (main → deploy.yml).
+#
+# Preview URL: https://khoaiistudio.github.io/khoaii-preview/
+#
+# It never touches production: the site is pushed to a separate repo
+# (khoaiistudio/khoaii-preview, branch gh-pages) with its own GitHub Pages.
+#
+# One-time setup (see docs/preview-site.md):
+#   1. Create the public repo khoaiistudio/khoaii-preview.
+#   2. Add the deploy key's PUBLIC half there (Settings → Deploy keys, "Allow write access").
+#   3. Add the PRIVATE half here as the Actions secret PREVIEW_DEPLOY_KEY.
+#   4. In khoaii-preview: Settings → Pages → Deploy from a branch → gh-pages / (root).
+name: Deploy preview (develop)
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch: # manual "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+# one preview deploy at a time; a newer push replaces a waiting one
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: https://khoaiistudio.github.io/khoaii-preview/
+    env:
+      SITE_URL: https://khoaiistudio.github.io
+      BASE_PATH: /khoaii-preview
+      PUBLIC_PREVIEW: 'true' # "[Preview]" in the tab title + noindex (BaseLayout.astro)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build (type-check + static build)
+        run: npm run build
+
+      - name: Keep search engines off the preview
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+
+      - name: Check the deploy key is set up
+        id: key
+        env:
+          KEY: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::PREVIEW_DEPLOY_KEY secret is missing, so the site was built and tested but not published. See docs/preview-site.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to khoaiistudio/khoaii-preview
+        if: steps.key.outputs.ready == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          deploy_key: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+          external_repository: khoaiistudio/khoaii-preview
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          force_orphan: true # keep only the latest preview, no growing history
+          commit_message: 'Preview of ${{ github.sha }}'
